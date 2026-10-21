@@ -1,0 +1,62 @@
+{ pkgs, config, lib, ... }:
+
+{
+  wayland.windowManager.sway = {
+    enable = true;
+    xwayland = false;
+
+    # Necessary to enable custom keyboard layout
+    checkConfig = false;
+
+    config = {
+      modifier = "Mod4"; # Super Key
+      terminal = "foot";
+
+      window.border = 1;
+      window.titlebar = false;
+
+      keybindings = let
+        mod = config.wayland.windowManager.sway.config.modifier;
+      in lib.mkOptionDefault {
+        "${mod}+n" = "exec foot";
+        "${mod}+e" = "exec ${pkgs.wofi}/bin/wofi --show drun";
+	"${mod}+i" = "exec ${pkgs.brave}/bin/brave";
+
+        "${mod}+w" = "kill";
+        "${mod}+m" = "fullscreen toggle";
+
+	"${mod}+p" = ''exec grim -g "$(slurp)" - | tee ~/Pictures/Screenshots/Screenshot_$(date +%Y%m%d-%H%M%S).png | wl-copy'';
+	"${mod}+Shift+p" = ''exec grim - | tee ~/Pictures/Screenshots/Screenshot_$(date +%Y%m%d-%H%M%S).png | wl-copy'';
+
+	"${mod}+Shift+w" = "exec brightnessctl s 2%-";
+	"${mod}+Shift+f" = "exec brightnessctl s 2%+";
+
+	"${mod}+Ctrl+Right" = "workspace next";
+	"${mod}+Ctrl+Left"  = "workspace prev";
+
+	"${mod}+Right" = "exec ${config.home.homeDirectory}/.local/bin/cyclon next";
+        "${mod}+Left" = "exec ${config.home.homeDirectory}/.local/bin/cyclon prev";
+      };
+
+      input = {
+        "type:keyboard" = {
+          xkb_layout = "es-cm";
+        };
+	
+	"1118:2478:Microsoft_Surface_045E:09AE_Keyboard" = {
+          xkb_layout = "es-cm";
+          natural_scroll = "enabled";
+        };
+      };
+
+      startup = [];
+    };
+  };
+
+  home.file.".local/bin/cyclon" = {
+    source = ../../scripts/cyclon.sh;
+    executable = true;
+  };
+
+  xdg.configFile."xkb/symbols/es-cm".source = ../nixos/xkb/es-cm;
+}
