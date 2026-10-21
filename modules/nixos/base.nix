@@ -27,6 +27,10 @@
     config.core.editor = "vim";
   };
 
+  services.logind.settings.Login = {
+    HandlePowerKey = "suspend";
+  };
+
   networking.networkmanager.enable = true;
   /*
   systemd.network.enable = true;

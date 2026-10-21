@@ -11,6 +11,7 @@
     ../../modules/home/foot.nix
     ../../modules/home/zsh.nix
     ../../modules/home/git.nix
+    ../../modules/home/swayidle.nix
   ];
 
   home.stateVersion = "26.05";

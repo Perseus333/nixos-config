@@ -6,8 +6,9 @@
 - [ ] Port Obsidian folder
 - [ ] Make the browser spawn in workspace 2
 - [ ] Make the first workspace be workspace 1
-- [ ] Make the power button just sleep (not shutdown)
+- [x] Make the power button just sleep (not shutdown)
 - [ ] Add a wallpaper
 - [x] Reverse scrollwheel direction
 - [ ] Auto-delete old generations & save specific ones
 - [ ] Make brightness buttons work
+- [ ] Reset the terminal cursor 
