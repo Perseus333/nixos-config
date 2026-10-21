@@ -15,6 +15,7 @@
 
       cursor = {
         style = "underline";
+	underline-thickness = "3px";
         blink = "yes";
       };
 
