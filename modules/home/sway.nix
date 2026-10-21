@@ -49,6 +49,14 @@
       };
 
       startup = [];
+
+      defaultWorkspace = "workspace number 1";
+      assigns = {
+        "2" = [
+          { app_id = "^brave-browser$"; }
+          { class = "^Brave-browser$"; }
+        ];
+      };
     };
   };
 
