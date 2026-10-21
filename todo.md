@@ -11,4 +11,8 @@
 - [x] Reverse scrollwheel direction
 - [ ] Auto-delete old generations & save specific ones
 - [ ] Make brightness buttons work
+- [ ] Make keyboard volume buttons work
+- [ ] Make physical volume buttons work
 - [ ] Reset the terminal cursor 
+- [x] Add custom nixos-rebuild script 
+- [ ] Customize vim to everforest theme

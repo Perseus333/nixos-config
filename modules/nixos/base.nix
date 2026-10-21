@@ -45,7 +45,7 @@
   environment.etc."resolv.conf".source = "/run/systemd/resolve/stub-resolv.conf";
   */
 
-  time.timeZone = "Europe/Amsterdam";
+  time.timeZone = "Europe/London";
 
   # Uncomment if you need internationalisation settings
   # i18n.defaultLocale = "en_US.UTF-8";
