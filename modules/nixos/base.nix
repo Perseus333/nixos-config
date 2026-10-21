@@ -10,6 +10,23 @@
   programs.zsh.enable = true;
   users.users.perseus.shell = pkgs.zsh;
 
+  # Tripple ensure that Vim is the default editor
+  programs.vim = {
+    enable = true;
+    defaultEditor = true;
+  };
+
+  environment.variables = {
+    EDITOR     = "vim";
+    VISUAL     = "vim";
+    GIT_EDITOR = "vim";
+  };
+
+  programs.git = {
+    enable = true;
+    config.core.editor = "vim";
+  };
+
   networking.networkmanager.enable = true;
   /*
   systemd.network.enable = true;
