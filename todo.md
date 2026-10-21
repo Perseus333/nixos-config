@@ -8,4 +8,6 @@
 - [ ] Make the first workspace be workspace 1
 - [ ] Make the power button just sleep (not shutdown)
 - [ ] Add a wallpaper
-- [ ] Reverse scrollwheel direction
+- [x] Reverse scrollwheel direction
+- [ ] Auto-delete old generations & save specific ones
+- [ ] Make brightness buttons work

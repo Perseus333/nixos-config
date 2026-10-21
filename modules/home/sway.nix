@@ -43,8 +43,7 @@
           xkb_layout = "es-cm";
         };
 	
-	"1118:2478:Microsoft_Surface_045E:09AE_Keyboard" = {
-          xkb_layout = "es-cm";
+	"1118:2479:Microsoft_Surface_045E:09AF_Touchpad" = {
           natural_scroll = "enabled";
         };
       };
