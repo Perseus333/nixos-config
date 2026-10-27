@@ -36,7 +36,16 @@
 
 	"${mod}+Right" = "exec ${config.home.homeDirectory}/.local/bin/cyclon next";
         "${mod}+Left" = "exec ${config.home.homeDirectory}/.local/bin/cyclon prev";
-      };
+
+        "XF86AudioRaiseVolume" = "exec ${pkgs.wireplumber}/bin/wpctl set-volume @DEFAULT_AUDIO_SINK@ 1%+";
+        "XF86AudioLowerVolume" = "exec ${pkgs.wireplumber}/bin/wpctl set-volume @DEFAULT_AUDIO_SINK@ 1%-";
+        "XF86AudioMute"        = "exec ${pkgs.wireplumber}/bin/wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle";
+        "XF86AudioMicMute"     = "exec ${pkgs.wireplumber}/bin/wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle";
+
+        # Brightness (repeat enabled)
+        "XF86MonBrightnessUp"   = "exec ${pkgs.brightnessctl}/bin/brightnessctl s 2%+";
+        "XF86MonBrightnessDown" = "exec ${pkgs.brightnessctl}/bin/brightnessctl s 2%-";
+     };
 
       input = {
         "type:keyboard" = {
