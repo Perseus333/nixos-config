@@ -49,7 +49,8 @@
 
       input = {
         "type:keyboard" = {
-          xkb_layout = "es-cm";
+          xkb_layout = "es-cm,us";
+	  xkb_options = "grp:win_space_toggle";
         };
 	
 	"1118:2479:Microsoft_Surface_045E:09AF_Touchpad" = {
