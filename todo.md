@@ -4,10 +4,10 @@
 - [ ] Port Obsidian folder
 - [ ] Auto-delete old generations & save specific ones
 - [ ] Make physical volume buttons work
-- [ ] Fix NixOS rebuild warnings
 - [ ] Add impermanence to avoid bloat
 
 ## Done
+- [x] Fix NixOS rebuild warnings
 - [x] Customize vim to everforest theme
 - [x] Add a wallpaper
 - [x] Make brightness buttons work

@@ -30,7 +30,7 @@ in
 
   services.swayidle = {
     enable = true;
-    systemdTarget = "graphical-session.target";
+    systemdTargets = [ "graphical-session.target" ];
 
     timeouts = [
       {
@@ -41,11 +41,11 @@ in
       { timeout = 360; command = "${pkgs.systemd}/bin/systemctl suspend"; }
     ];
 
-    events = [
-      { event = "before-sleep"; command = "${display "off"} && ${lock}"; }
-      { event = "after-resume"; command = "${display "on"} && ${brightness} --restore"; }
-      { event = "lock";         command = "${display "off"} && ${lock}"; }
-      { event = "unlock";       command = "${display "on"} && ${brightness} --restore"; }
-    ];
+    events = {
+      "before-sleep" = "${display "off"} && ${lock}";
+      "after-resume" = "${display "on"} && ${brightness} --restore";
+      "lock"         = "${display "off"} && ${lock}";
+      "unlock"       = "${display "on"} && ${brightness} --restore";
+    };
   };
 }

@@ -23,7 +23,10 @@ in
     {
       position = "bottom";
       statusCommand = "${statusScript}";
-      fonts = [ "Noto Sans Mono 9" ];
+      fonts = {
+        names = [ "Noto Sans Mono" ];
+        size = 9.0;
+      };
 
       colors = {
         background = "#2b3339";
