@@ -5,7 +5,7 @@
 
     # User applications
     brave
-	    obsidian
+    obsidian
 
     # WM packages
     wofi
@@ -19,7 +19,9 @@
     fastfetch    
     ps_mem
     yazi
+    numbat
 
+    # Keyboard Stuff
     xkbcomp
     setxkbmap
     libxkbcommon
