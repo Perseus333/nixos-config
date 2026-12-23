@@ -4,7 +4,6 @@
 
 ### High Priority
 - [ ] Make the mousepad not require a click
-- [ ] Fix Nvim not finding C compiler
 - [ ] Add dwindle window splitting
 - [ ] Make windows fill all screen by default
 
@@ -17,6 +16,7 @@
 - [ ] Add impermanence to avoid bloat
 
 ## Done
+- [x] Fix Nvim not finding C compiler
 - [x] Install NerdFonts for the terminal
 - [x] Auto-delete old generations & save specific ones
 - [x] Fix NixOS rebuild warnings

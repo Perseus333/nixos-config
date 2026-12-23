@@ -20,6 +20,14 @@
     ps_mem
     yazi
     numbat
+    unzip
+    wget
+
+    # Dev packages
+    nodejs
+    python3
+    gcc
+    gnumake
 
     # Keyboard Stuff
     xkbcomp
