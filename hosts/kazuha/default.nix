@@ -1,4 +1,9 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 {
   imports = [
@@ -6,6 +11,7 @@
     ../../modules/nixos/base.nix
     ../../modules/nixos/bluetooth.nix
     ../../modules/nixos/desktop.nix
+    ../../modules/nixos/nix.nix
     ../../modules/nixos/packages.nix
     ../../modules/nixos/users.nix
     ../../modules/nixos/xkb.nix

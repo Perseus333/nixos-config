@@ -1,12 +1,22 @@
 # NixOS Desktop Quests
 
+## To Do
+
+### High Priority
 - [ ] Make the mousepad not require a click
-- [ ] Port Obsidian folder
-- [ ] Auto-delete old generations & save specific ones
+- [ ] Install NerdFonts for the terminal
+- [ ] Fix Nvim not finding C compiler
+
+### Low priority
 - [ ] Make physical volume buttons work
+- [ ] Port Obsidian folder
+- [ ] Port Brave browser
+- [ ] Install main applications
+- [ ] Join with ivy nixos-config
 - [ ] Add impermanence to avoid bloat
 
 ## Done
+- [x] Auto-delete old generations & save specific ones
 - [x] Fix NixOS rebuild warnings
 - [x] Customize vim to everforest theme
 - [x] Add a wallpaper
