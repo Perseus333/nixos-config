@@ -4,8 +4,9 @@
 
 ### High Priority
 - [ ] Make the mousepad not require a click
-- [ ] Install NerdFonts for the terminal
 - [ ] Fix Nvim not finding C compiler
+- [ ] Add dwindle window splitting
+- [ ] Make windows fill all screen by default
 
 ### Low priority
 - [ ] Make physical volume buttons work
@@ -16,6 +17,7 @@
 - [ ] Add impermanence to avoid bloat
 
 ## Done
+- [x] Install NerdFonts for the terminal
 - [x] Auto-delete old generations & save specific ones
 - [x] Fix NixOS rebuild warnings
 - [x] Customize vim to everforest theme

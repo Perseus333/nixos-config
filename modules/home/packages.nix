@@ -16,7 +16,7 @@
     # CLI utilities
     wl-clipboard
     tree
-    fastfetch    
+    fastfetch
     ps_mem
     yazi
     numbat
@@ -25,6 +25,10 @@
     xkbcomp
     setxkbmap
     libxkbcommon
+
+    # Fonts
+    nerd-fonts.ubuntu-mono
+    nerd-fonts.jetbrains-mono
 
     # Dependencies
     noto-fonts

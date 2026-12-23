@@ -8,14 +8,14 @@
     settings = {
       main = {
         # 20 pt is roughly the visual size of your old st-wl setup at 2x scale.
-        font = "Noto Sans Mono:size=7";
-        dpi-aware = "yes";  # Reads scale from Sway; sharp text on HiDPI.
+        font = "UbuntuMono Nerd Font:size=9";
+        dpi-aware = "yes"; # Reads scale from Sway; sharp text on HiDPI.
         pad = "10x10";
       };
 
       cursor = {
         style = "underline";
-	underline-thickness = "3px";
+        underline-thickness = "3px";
         blink = "yes";
       };
 

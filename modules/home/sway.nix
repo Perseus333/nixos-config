@@ -1,4 +1,9 @@
-{ pkgs, config, lib, ... }:
+{
+  pkgs,
+  config,
+  lib,
+  ...
+}:
 
 {
   wayland.windowManager.sway = {
@@ -15,50 +20,54 @@
       window.border = 1;
       window.titlebar = false;
 
-      keybindings = let
-        mod = config.wayland.windowManager.sway.config.modifier;
-      in lib.mkOptionDefault {
-        "${mod}+n" = "exec foot";
-        "${mod}+e" = "exec ${pkgs.wofi}/bin/wofi --show drun";
-	"${mod}+i" = "exec ${pkgs.brave}/bin/brave";
+      keybindings =
+        let
+          mod = config.wayland.windowManager.sway.config.modifier;
+        in
+        lib.mkOptionDefault {
+          "${mod}+n" = "exec foot";
+          "${mod}+e" = "exec ${pkgs.wofi}/bin/wofi --show drun";
+          "${mod}+i" = "exec ${pkgs.brave}/bin/brave";
 
-        "${mod}+w" = "kill";
-        "${mod}+m" = "fullscreen toggle";
+          "${mod}+w" = "kill";
+          "${mod}+m" = "fullscreen toggle";
 
-	"${mod}+p" = ''exec grim -g "$(slurp)" - | tee ~/Pictures/Screenshots/Screenshot_$(date +%Y%m%d-%H%M%S).png | wl-copy'';
-	"${mod}+Shift+p" = ''exec grim - | tee ~/Pictures/Screenshots/Screenshot_$(date +%Y%m%d-%H%M%S).png | wl-copy'';
+          "${mod}+p" =
+            ''exec grim -g "$(slurp)" - | tee ~/Pictures/Screenshots/Screenshot_$(date +%Y%m%d-%H%M%S).png | wl-copy'';
+          "${mod}+Shift+p" =
+            "exec grim - | tee ~/Pictures/Screenshots/Screenshot_$(date +%Y%m%d-%H%M%S).png | wl-copy";
 
-	"${mod}+Shift+w" = "exec brightnessctl s 2%-";
-	"${mod}+Shift+f" = "exec brightnessctl s 2%+";
+          "${mod}+Shift+w" = "exec brightnessctl s 2%-";
+          "${mod}+Shift+f" = "exec brightnessctl s 2%+";
 
-	"${mod}+Ctrl+Right" = "workspace next";
-	"${mod}+Ctrl+Left"  = "workspace prev";
+          "${mod}+Ctrl+Right" = "workspace next";
+          "${mod}+Ctrl+Left" = "workspace prev";
 
-	"${mod}+Right" = "exec ${config.home.homeDirectory}/.local/bin/cyclon next";
-        "${mod}+Left" = "exec ${config.home.homeDirectory}/.local/bin/cyclon prev";
+          "${mod}+Right" = "exec ${config.home.homeDirectory}/.local/bin/cyclon next";
+          "${mod}+Left" = "exec ${config.home.homeDirectory}/.local/bin/cyclon prev";
 
-        "XF86AudioRaiseVolume" = "exec ${pkgs.wireplumber}/bin/wpctl set-volume @DEFAULT_AUDIO_SINK@ 1%+";
-        "XF86AudioLowerVolume" = "exec ${pkgs.wireplumber}/bin/wpctl set-volume @DEFAULT_AUDIO_SINK@ 1%-";
-        "XF86AudioMute"        = "exec ${pkgs.wireplumber}/bin/wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle";
-        "XF86AudioMicMute"     = "exec ${pkgs.wireplumber}/bin/wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle";
+          "XF86AudioRaiseVolume" = "exec ${pkgs.wireplumber}/bin/wpctl set-volume @DEFAULT_AUDIO_SINK@ 1%+";
+          "XF86AudioLowerVolume" = "exec ${pkgs.wireplumber}/bin/wpctl set-volume @DEFAULT_AUDIO_SINK@ 1%-";
+          "XF86AudioMute" = "exec ${pkgs.wireplumber}/bin/wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle";
+          "XF86AudioMicMute" = "exec ${pkgs.wireplumber}/bin/wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle";
 
-        # Brightness (repeat enabled)
-        "XF86MonBrightnessUp"   = "exec ${pkgs.brightnessctl}/bin/brightnessctl s 2%+";
-        "XF86MonBrightnessDown" = "exec ${pkgs.brightnessctl}/bin/brightnessctl s 2%-";
-     };
+          # Brightness (repeat enabled)
+          "XF86MonBrightnessUp" = "exec ${pkgs.brightnessctl}/bin/brightnessctl s 2%+";
+          "XF86MonBrightnessDown" = "exec ${pkgs.brightnessctl}/bin/brightnessctl s 2%-";
+        };
 
       input = {
         "type:keyboard" = {
           xkb_layout = "es-cm,us";
-	  xkb_options = "grp:win_space_toggle";
+          xkb_options = "grp:win_space_toggle";
         };
-	
-	"1118:2479:Microsoft_Surface_045E:09AF_Touchpad" = {
+
+        "1118:2479:Microsoft_Surface_045E:09AF_Touchpad" = {
           natural_scroll = "enabled";
         };
       };
 
-      startup = [];
+      startup = [ ];
 
       defaultWorkspace = "workspace number 1";
       assigns = {
