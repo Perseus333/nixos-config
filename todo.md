@@ -4,18 +4,18 @@
 
 ### High Priority
 - [ ] Make the mousepad not require a click
-- [ ] Add dwindle window splitting
 - [ ] Make windows fill all screen by default
 
 ### Low priority
 - [ ] Make physical volume buttons work
 - [ ] Port Obsidian folder
-- [ ] Port Brave browser
 - [ ] Install main applications
 - [ ] Join with ivy nixos-config
 - [ ] Add impermanence to avoid bloat
 
 ## Done
+- [x] Add dwindle window splitting
+- [x] Port Brave browser
 - [x] Fix Nvim not finding C compiler
 - [x] Install NerdFonts for the terminal
 - [x] Auto-delete old generations & save specific ones

@@ -6,6 +6,8 @@
 }:
 
 {
+  home.packages = [ pkgs.autotiling-rs ];
+
   wayland.windowManager.sway = {
     enable = true;
     xwayland = false;
@@ -67,7 +69,10 @@
         };
       };
 
-      startup = [ ];
+      startup = [
+        # Hyprland Dwindle-like autotiling
+        { command = "autotiling-rs"; }
+      ];
 
       defaultWorkspace = "workspace number 1";
       assigns = {
