@@ -89,5 +89,14 @@
     executable = true;
   };
 
+  home.pointerCursor = {
+    enable = true;
+    name = "Adwaita";
+    package = pkgs.adwaita-icon-theme;
+    size = 18;
+    gtk.enable = true;
+    x11.enable = true;
+  };
+
   xdg.configFile."xkb/symbols/es-cm".source = ../nixos/xkb/es-cm;
 }

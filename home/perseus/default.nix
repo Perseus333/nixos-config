@@ -1,10 +1,14 @@
-{ pkgs, config, lib, ... }:
+{
+  pkgs,
+  config,
+  lib,
+  ...
+}:
 
 {
   imports = [
     ../../modules/home/alacritty.nix
     ../../modules/home/base.nix
-    ../../modules/home/cursor.nix
     ../../modules/home/packages.nix
     ../../modules/home/statusbar.nix
     ../../modules/home/sway.nix

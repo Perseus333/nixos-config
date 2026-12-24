@@ -14,6 +14,7 @@
 - [ ] Add impermanence to avoid bloat
 
 ## Done
+- [x] Make mouse smaller
 - [x] Add dwindle window splitting
 - [x] Port Brave browser
 - [x] Fix Nvim not finding C compiler
