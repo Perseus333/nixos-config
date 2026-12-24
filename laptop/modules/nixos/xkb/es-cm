@@ -1,0 +1,65 @@
+// Spanish symbols + custom Colemak-style letters (self-contained)
+
+default partial alphanumeric_keys
+xkb_symbols "basic" {
+
+    name[Group1]="Spanish (custom Colemak)";
+
+    // Number row (Spanish)
+    key <TLDE>  { [ masculine, ordfeminine,    backslash,    backslash ] };
+    key <AE01>  { [         1,      exclam,          bar,   exclamdown ] };
+    key <AE02>  { [         2,    quotedbl,           at,    oneeighth ] };
+    key <AE03>  { [         3,periodcentered,   numbersign,    sterling ] };
+    key <AE04>  { [         4,      dollar,   asciitilde,       dollar ] };
+    key <AE05>  { [         5,     percent,     EuroSign, threeeighths ] };
+    key <AE06>  { [         6,   ampersand,      notsign,  fiveeighths ] };
+    key <AE07>  { [         7,       slash, seveneighths,   seveneighths ] };
+    key <AE08>  { [         8,   parenleft,    trademark,    trademark ] };
+    key <AE09>  { [         9,  parenright,    plusminus,    plusminus ] };
+    key <AE10>  { [         0,       equal,       degree,       degree ] };
+    key <AE11>  { [ apostrophe,    question,    backslash, questiondown ] };
+    key <AE12>  { [ exclamdown, questiondown, dead_cedilla, dead_ogonek ] };
+
+    // Top row (custom letters; Ñ on the QWERTY P position)
+    key <AD01>  { [         q,          Q,           at,  Greek_OMEGA ] };
+    key <AD02>  { [         w,          W,        U017F,      section ] };
+    key <AD03>  { [         f,          F,            e,            E ] };
+    key <AD04>  { [         p,          P,    paragraph,   registered ] };
+    key <AD05>  { [         b,          B,       tslash,       Tslash ] };
+    key <AD06>  { [         j,          J,    leftarrow,          yen ] };
+    key <AD07>  { [         l,          L,    downarrow,      uparrow ] };
+    key <AD08>  { [         u,          U,   rightarrow,     idotless ] };
+    key <AD09>  { [         y,          Y,       oslash,       Oslash ] };
+    key <AD10>  { [    ntilde,     Ntilde,        thorn,        THORN ] };
+    key <AD11>  { [ dead_grave, dead_circumflex, bracketleft, dead_abovering ] };
+    key <AD12>  { [      plus,   asterisk, bracketright,  dead_macron ] };
+
+    // Home row
+    key <AC01>  { [         a,          A,           ae,           AE ] };
+    key <AC02>  { [         r,          R,       ssharp,        U1E9E ] };
+    key <AC03>  { [         s,          S,          eth,          ETH ] };
+    key <AC04>  { [         t,          T,      dstroke,  ordfeminine ] };
+    key <AC05>  { [         g,          G,          eng,          ENG ] };
+    key <AC06>  { [         m,          M,      hstroke,      Hstroke ] };
+    key <AC07>  { [         n,          N,    dead_hook,    dead_horn ] };
+    key <AC08>  { [         e,          E,          kra,    ampersand ] };
+    key <AC09>  { [         i,          I,      lstroke,      Lstroke ] };
+    key <AC10>  { [         o,          O,   dead_tilde, dead_doubleacute ] };
+    key <AC11>  { [ dead_acute, dead_diaeresis, braceleft, dead_caron ] };
+    key <BKSL>  { [  ccedilla,   Ccedilla,   braceright,   dead_breve ] };
+
+    // Bottom row
+    key <LSGT>  { [      less,    greater,          bar,    brokenbar ] };
+    key <AB01>  { [         x,          X, guillemotleft,         less ] };
+    key <AB02>  { [         c,          C, guillemotright,     greater ] };
+    key <AB03>  { [         v,          V,         cent,    copyright ] };
+    key <AB04>  { [         d,          D, doublelowquotemark, singlelowquotemark ] };
+    key <AB05>  { [         z,          Z, leftdoublequotemark, leftsinglequotemark ] };
+    key <AB06>  { [         k,          K, rightdoublequotemark, rightsinglequotemark ] };
+    key <AB07>  { [         h,          H,           mu,    masculine ] };
+    key <AB08>  { [     comma,  semicolon,        U2022,     multiply ] };
+    key <AB09>  { [    period,      colon, periodcentered,   division ] };
+    key <AB10>  { [     minus, underscore, dead_belowdot, dead_abovedot ] };
+
+    include "level3(ralt_switch)"
+};
