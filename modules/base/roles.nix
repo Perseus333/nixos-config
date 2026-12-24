@@ -1,5 +1,7 @@
 { config, lib, ... }:
-
+let
+  roles = config.ivy.roles;
+in
 {
   options.ivy.roles = {
     server = {
@@ -18,17 +20,18 @@
       enable = lib.mkEnableOption "Public relay role. Forwards traffic to the server.";
     };
 
-    client.enable = lib.mkEnableOption "personal workstation role"
+    client.enable = lib.mkEnableOption "personal workstation role";
   };
 
   config.assertions = [
     {
-      assertion = lib.count lib.id [
-        roles.server.enable
-        roles.relay.enable
-        roles.client.enable
-      ] <= 1;
-      message = "A host's role can only be one of: server, relay or client"
+      assertion =
+        lib.count lib.id [
+          roles.server.enable
+          roles.relay.enable
+          roles.client.enable
+        ] <= 1;
+      message = "A host's role can only be one of: server, relay or client";
     }
-  };
+  ];
 }

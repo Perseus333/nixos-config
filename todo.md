@@ -76,10 +76,10 @@ In no particular order:
 - [ ] Make physical volume buttons work
 - [ ] Port Obsidian folder
 - [ ] Install main applications
-- [ ] Join with ivy nixos-config
 - [ ] Add impermanence to avoid bloat
 
 ## Done
+- [x] Join with ivy nixos-config
 - [x] Make mouse smaller
 - [x] Add dwindle window splitting
 - [x] Port Brave browser

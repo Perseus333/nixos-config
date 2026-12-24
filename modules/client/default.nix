@@ -4,7 +4,6 @@
     ./bluetooth.nix
     ./desktop.nix
     ./xkb.nix
-    ./wireguard.nix
   ];
 
   ivy.roles.client.enable = true;

@@ -11,5 +11,6 @@
     ./security.nix
     ./users.nix
     ./zfs.nix
+    ../networking/port-map.nix
   ];
 }
