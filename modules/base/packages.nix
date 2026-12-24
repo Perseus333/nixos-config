@@ -1,4 +1,9 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 {
   # Common essential packages across machines
@@ -13,9 +18,6 @@
     ncdu
 
     # Networking
-    wpa_supplicant
-    networkmanager
-    dhcpcd
     iproute2
     iputils
     dig
@@ -34,5 +36,13 @@
     jq
   ];
 
+  programs.vim = {
+    enable = true;
+    defaultEditor = true;
+  };
 
+  programs.git = {
+    enable = true;
+    config.core.editor = "vim";
+  };
 }

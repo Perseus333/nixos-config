@@ -98,5 +98,5 @@
     x11.enable = true;
   };
 
-  xdg.configFile."xkb/symbols/es-cm".source = ../nixos/xkb/es-cm;
+  xdg.configFile."xkb/symbols/es-cm".source = ../client/xkb/es-cm;
 }

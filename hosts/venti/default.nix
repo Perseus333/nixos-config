@@ -1,5 +1,4 @@
-{ config, lib, pkgs, inputs, secrets, ... }:
-
+{ ... }:
 {
   imports = [
     ./boot.nix
@@ -10,25 +9,16 @@
     ./hardware.nix
     ./wireguard.nix
     ../../modules/base
-    ../../modules/networking
+    ../../modules/networking/wireless.nix
     ../../modules/services
   ];
 
   ivy = {
     # Server role assigns firewall zones & networking modules
-    roles.server = {
-      enable = true;
-      # Toggle other options if necessary
+    roles.server.enable = true;
     };
     zfs.enable = true;
   };
-
-  sops.secrets.non-venti-pwd-hash = {
-    neededForUsers = true;
-    sopsFile = "${secrets}/hosts/venti.yaml";
-  };
-
-  users.users.non.hashedPasswordFile = config.sops.secrets.non-venti-pwd-hash.path;
 
   # Host identification
   networking = {
@@ -38,11 +28,9 @@
   };
 
   # Simple security logs
-  services.journald = {
-    extraConfig = ''
-      SystemMaxUse=500M
-    '';
-  };
+  services.journald.extraConfig = ''
+    SystemMaxUse=500M
+  '';
 
   system.stateVersion = "25.05";
 }

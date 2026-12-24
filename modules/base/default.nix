@@ -1,13 +1,15 @@
 { ... }:
 {
   imports = [
-    ../../modules/base/gen-docs.nix
-    ../../modules/base/nix.nix
-    ../../modules/base/packages.nix
-    ../../modules/base/roles.nix
-    ../../modules/base/security.nix
-    ../../modules/base/hardening-profiles.nix
-    ../../modules/base/users.nix
-    ../../modules/base/zfs.nix
+    ./boot-gc.nix
+    ./gen-docs.nix
+    ./hardening-profiles.nix
+    ./nix.nix
+    ./packages.nix
+    ./rebuild.nix
+    ./roles.nix
+    ./security.nix
+    ./users.nix
+    ./zfs.nix
   ];
 }
