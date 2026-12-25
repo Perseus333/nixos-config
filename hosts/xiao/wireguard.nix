@@ -1,4 +1,9 @@
-{ config, lib, secrets, ... }:
+{
+  config,
+  lib,
+  secrets,
+  ...
+}:
 let
   wg-secrets = "${secrets}/hosts/xiao.yaml";
 
@@ -13,9 +18,15 @@ let
   ];
 in
 {
-  sops.secrets = (lib.genAttrs secret-names (name: { sopsFile = wg-secrets; })) // {
-    wg-venti-xiao-psk = { sopsFile = "${secrets}/shared/xiao-venti.yaml"; };
-  };
+  sops.secrets =
+    (lib.genAttrs secret-names (name: {
+      sopsFile = wg-secrets;
+    }))
+    // {
+      wg-venti-xiao-psk = {
+        sopsFile = "${secrets}/shared/xiao-venti.yaml";
+      };
+    };
 
   networking.wireguard.interfaces.wg0 = {
     ips = [ "10.8.0.5/24" ];
@@ -31,9 +42,9 @@ in
         persistentKeepalive = 25;
       }
       {
-        # fedora-laptop (kazuha)
+        # laptop (kazuha)
         publicKey = "DG7QHUUJVB2WHKYkWJ7XRBaC4D4hubtJ2PBiq/y5slw=";
-        presharedKeyFile = config.sops.secrets.wg-fedora-xiao-psk.path;
+        presharedKeyFile = config.sops.secrets.wg-kazuha-xiao-psk.path;
         allowedIPs = [ "10.8.0.2/32" ];
       }
       {

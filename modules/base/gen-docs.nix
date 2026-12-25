@@ -1,4 +1,10 @@
-{ lib, pkgs, options, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  options,
+  ...
+}:
 
 let
   # Filter out just the options from the "ivy" namespace
@@ -7,32 +13,29 @@ let
   optionsDoc = pkgs.nixosOptionsDoc {
     options = ivyOptions;
   };
-  
-  # Beware of the hardcoded path when rebuilding
-  # TODO: Fix possible build errors due to missing directory
-  docsDir = "/home/non/nixos/docs";
 
-in {
+  user = config.ivy.user.name;
+  # Expects repo at ~/nixos
+  docsDir = "/home/${user}/nixos/docs";
+
+in
+{
   system.build.ivy-docs = optionsDoc.optionsCommonMark;
 
-  # Regenerates the docs on every rebuild
-  system.activationScripts.gen-ivy-docs = {
-    text = ''
-      mkdir -p ${docsDir}
+  # Regenerates the docs on every rebuild, if the repo is checked out
+  system.activationScripts.gen-ivy-docs.text = ''
+    if [ -d ${docsDir} ]; then
       TARGET="${docsDir}/ivy-options.md"
       TMP_FILE=$(mktemp)
-
-      cp ${optionsDoc.optionsCommonMark} "$TARGET"
 
       ${pkgs.gnused}/bin/sed -E \
         -e 's|\[/nix/store/[^/]+/([^]]+)\]\([^)]+\)|\1|g' \
         -e 's/^[[:space:]]+$//' \
-        "$TARGET" | ${pkgs.coreutils}/bin/cat -s > "$TMP_FILE"
+        ${optionsDoc.optionsCommonMark} | ${pkgs.coreutils}/bin/cat -s > "$TMP_FILE"
 
       mv "$TMP_FILE" "$TARGET"
       chmod 644 "$TARGET"
-      chown non:users "$TARGET"
-    '';
-  };
+      chown ${user}:users "$TARGET"
+    fi
+  '';
 }
-

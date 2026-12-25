@@ -1,5 +1,7 @@
 { config, lib, ... }:
-
+let
+  roles = config.ivy.roles;
+in
 {
   options.ivy.roles = {
     server = {
@@ -17,15 +19,19 @@
     relay = {
       enable = lib.mkEnableOption "Public relay role. Forwards traffic to the server.";
     };
+
+    client.enable = lib.mkEnableOption "personal workstation role";
   };
 
-  config = {
-    assertions = [
-      {
-        # Server & Relay combined are not compatible with the networking architecture
-        assertion = !(config.ivy.roles.server.enable && config.ivy.roles.relay.enable);
-        message = "Error: A host cannot be both a server and a relay.";
-      }
-    ];
-  };
+  config.assertions = [
+    {
+      assertion =
+        lib.count lib.id [
+          roles.server.enable
+          roles.relay.enable
+          roles.client.enable
+        ] <= 1;
+      message = "A host's role can only be one of: server, relay or client";
+    }
+  ];
 }
