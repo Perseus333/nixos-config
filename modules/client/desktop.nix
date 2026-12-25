@@ -26,4 +26,7 @@
     ];
     config.common.default = "wlr";
   };
+
+  # Disable speechd - from graphical env
+  services.speechd.enable = false;
 }
