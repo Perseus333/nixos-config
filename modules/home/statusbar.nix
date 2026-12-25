@@ -9,7 +9,8 @@ let
     while true; do
       vol=$(wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null \
             | awk '{printf "%d", $2 * 100}')
-      bat=$(cat /sys/class/power_supply/BAT1/capacity 2>/dev/null || echo "?")
+      bat=$(cat /sys/class/power_supply/BAT*/capacity 2>/dev/null | head -n1)
+      bat=''${bat:-?}
       date=$(date '+%a %d %b %H:%M')
       echo "[{\"name\":\"volume\",\"full_text\":\"$vol\"},{\"name\":\"battery\",\"full_text\":\"''${bat}%\"},{\"name\":\"clock\",\"full_text\":\"$date\"}],"
       sleep 5

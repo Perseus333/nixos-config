@@ -58,7 +58,6 @@
 
             sops-nix.nixosModules.sops
             {
-              sops.defaultSopsFile = ./secrets/non.yaml;
               sops.defaultSopsFormat = "yaml";
               sops.age.keyFile = keyFile;
               sops.age.generateKey = false;

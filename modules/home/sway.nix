@@ -86,6 +86,8 @@
     };
   };
 
+  home.file."Pictures/Screenshots/.keep".text = "";
+
   home.file.".local/bin/cyclon" = {
     source = ../../scripts/cyclon.sh;
     executable = true;

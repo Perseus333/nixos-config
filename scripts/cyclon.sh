@@ -38,6 +38,12 @@ for i in "${!ids[@]}"; do
 done
 
 len=${#ids[@]}
+if (( len == 0 )); then
+  exit 0
+fi
+if (( idx < 0 )); then
+  exit 0
+fi
 if [[ "$direction" == "next" ]]; then
   next_idx=$(( (idx + 1) % len ))
 else

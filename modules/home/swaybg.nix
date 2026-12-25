@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ pkgs, ... }:
 
 {
   home.packages = [ pkgs.swaybg ];
@@ -11,7 +11,7 @@
     };
     Install.WantedBy = [ "graphical-session.target" ];
     Service = {
-      ExecStart = "${pkgs.swaybg}/bin/swaybg --image ${config.home.homeDirectory}/wall/racecar.png --mode fill";
+      ExecStart = "${pkgs.swaybg}/bin/swaybg --color 2d353b";
       Restart = "on-failure";
     };
   };

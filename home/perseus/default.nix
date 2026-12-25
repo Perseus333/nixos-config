@@ -5,6 +5,7 @@
     ../../modules/home/alacritty.nix
     ../../modules/home/base.nix
     ../../modules/home/foot.nix
+    ../../modules/home/mako.nix
     ../../modules/home/nvim.nix
     ../../modules/home/packages.nix
     ../../modules/home/statusbar.nix
