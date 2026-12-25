@@ -73,6 +73,7 @@
       startup = [
         # Hyprland Dwindle-like autotiling
         { command = "autotiling-rs"; }
+        { command = "${config.home.homeDirectory}/.local/bin/smart-borders"; }
       ];
 
       defaultWorkspace = "workspace number 1";
@@ -87,6 +88,11 @@
 
   home.file.".local/bin/cyclon" = {
     source = ../../scripts/cyclon.sh;
+    executable = true;
+  };
+
+  home.file.".local/bin/smart-borders" = {
+    source = ../../scripts/smart-borders.sh;
     executable = true;
   };
 

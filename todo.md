@@ -4,7 +4,6 @@
 
 V1.0 will be the first polished (and probably public) version of this repo. 
 
-- [ ] Make LAN clients skip Xiao
 - [ ] Add docs for specific setups of services, particularly:
   - [ ] Forgejo
   - [ ] Backrest
@@ -12,12 +11,8 @@ V1.0 will be the first polished (and probably public) version of this repo.
   - [ ] Syncthing
   - [ ] SFTPGo
 - [ ] Fix ytdl-sub
-- [ ] Add docs for creating WireGuard pairs
-- [ ] Add docs explaining the networking
-- [ ] Draw a simplified networking diagram
 - [ ] Remove NixOS generation gist script
 - [ ] Make services create their own dirs in their configs
-- [ ] Add a simple Readme
 - [ ] Add helpful comments in the config
 - [ ] Add TPM?? (I don't dare reboot)
 
@@ -48,9 +43,7 @@ In no particular order:
 - [ ] Make it a private Matrix server
 - [ ] Host feediverse accounts/servers like Tranquil PDS
 - [ ] Set up a mail server to receive (and hopefully send) mail
-- [ ] Harden everything
 - [ ] And then harden it some more
-- [ ] Draw a cool network topology with services and everything
 - [ ] Set up OIDC with Authelia for supported services
 - [ ] Comment config where useful
 
@@ -69,16 +62,15 @@ In no particular order:
 ## To Do
 
 ### High Priority
-- [ ] Add proper git credentials for perseus
-- [ ] Make windows fill all screen by default
 
 ### Low priority
-- [ ] Make physical volume buttons work
+- [] Make physical volume buttons work
 - [ ] Port Obsidian folder
 - [ ] Install main applications
 - [ ] Add impermanence to avoid bloat
 
 ## Done
+- [x] Add proper git credentials for perseus
 - [x] Make the mousepad tap work
 - [x] Join with ivy nixos-config
 - [x] Make mouse smaller
