@@ -66,6 +66,7 @@
 
         "1118:2479:Microsoft_Surface_045E:09AF_Touchpad" = {
           natural_scroll = "enabled";
+          tap = "enabled";
         };
       };
 

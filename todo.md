@@ -69,7 +69,6 @@ In no particular order:
 ## To Do
 
 ### High Priority
-- [ ] Make the mousepad not require a click
 - [ ] Make windows fill all screen by default
 
 ### Low priority
@@ -79,6 +78,7 @@ In no particular order:
 - [ ] Add impermanence to avoid bloat
 
 ## Done
+- [x] Make the mousepad tap work
 - [x] Join with ivy nixos-config
 - [x] Make mouse smaller
 - [x] Add dwindle window splitting
