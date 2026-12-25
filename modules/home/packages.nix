@@ -4,7 +4,7 @@
   home.packages = with pkgs; [
 
     # User applications
-    brave
+    helium
     obsidian
     pi-coding-agent
 

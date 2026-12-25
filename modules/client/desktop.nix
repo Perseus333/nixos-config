@@ -4,7 +4,6 @@
   services.xserver.enable = true;
 
   programs.sway.enable = true;
-  programs.chromium.enable = true;
 
   # Audio (recommended for Waybar's pulseaudio module)
   services.pipewire = {

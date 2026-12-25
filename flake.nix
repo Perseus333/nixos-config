@@ -22,6 +22,10 @@
     nix-minecraft.url = "github:Infinidoge/nix-minecraft";
     deploy-rs.url = "github:serokell/deploy-rs";
     aint.url = "github:Perseus333/aint";
+    helium-browser = {
+      url = "github:ominit/helium-browser-flake";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -36,6 +40,7 @@
       disko,
       impermanence,
       aint,
+      helium-browser,
       ...
     }@inputs:
     let
@@ -68,6 +73,7 @@
                 (final: prev: {
                   # To load latest models
                   pi-coding-agent = nixpkgs-unstable.legacyPackages.${system}.pi-coding-agent;
+                  helium = helium-browser.packages.${system}.helium;
                 })
               ];
             }

@@ -29,7 +29,7 @@
         lib.mkOptionDefault {
           "${mod}+n" = "exec foot";
           "${mod}+e" = "exec ${pkgs.wofi}/bin/wofi --show drun";
-          "${mod}+i" = "exec ${pkgs.brave}/bin/brave";
+          "${mod}+i" = "exec ${pkgs.helium}/bin/helium";
 
           "${mod}+w" = "kill";
           "${mod}+m" = "fullscreen toggle";
@@ -79,8 +79,8 @@
       defaultWorkspace = "workspace number 1";
       assigns = {
         "2" = [
-          { app_id = "^brave-browser$"; }
-          { class = "^Brave-browser$"; }
+          { app_id = "^helium$"; }
+          { class = "^Helium$"; }
         ];
       };
     };
@@ -106,6 +106,8 @@
     gtk.enable = true;
     x11.enable = true;
   };
+
+  gtk.colorScheme = "dark";
 
   xdg.configFile."xkb/symbols/es-cm".source = ../client/xkb/es-cm;
 }
