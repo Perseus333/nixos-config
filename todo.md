@@ -69,6 +69,7 @@ In no particular order:
 ## To Do
 
 ### High Priority
+- [ ] Add proper git credentials for perseus
 - [ ] Make windows fill all screen by default
 
 ### Low priority

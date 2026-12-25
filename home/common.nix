@@ -20,7 +20,7 @@
   # All my signing keys, so every host can verify every commit
   home.file.".ssh/allowed_signers".text = ''
     * ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILmCmYum3h6kuAsPtUva5LDCkp+fkhTzndJFoBx+Ebcx non@venti
-    * ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGTk6nllCMXhUijSy6nWhI/PMSA7n7cNAFz6Vw25b8jE perseus@kazuha-nixos
+    * ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPL8XZ7KIhJ7SacYc0efJ+FQyCklHRBFLFhKDR7BPpU2 perseus@kazuha
   '';
 
   programs.ssh = {

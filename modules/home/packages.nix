@@ -6,6 +6,7 @@
     # User applications
     brave
     obsidian
+    pi-coding-agent
 
     # WM packages
     wofi

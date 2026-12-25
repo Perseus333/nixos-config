@@ -4,6 +4,8 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
+    nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
+
     sops-nix = {
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -26,6 +28,7 @@
     {
       self,
       nixpkgs,
+      nixpkgs-unstable,
       sops-nix,
       home-manager,
       nix-minecraft,
@@ -59,6 +62,15 @@
               sops.defaultSopsFormat = "yaml";
               sops.age.keyFile = keyFile;
               sops.age.generateKey = false;
+            }
+
+            {
+              nixpkgs.overlays = [
+                (final: prev: {
+                  # To load latest models
+                  pi-coding-agent = nixpkgs-unstable.legacyPackages.${system}.pi-coding-agent;
+                })
+              ];
             }
 
             home-manager.nixosModules.home-manager
