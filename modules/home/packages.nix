@@ -7,6 +7,7 @@
     helium
     obsidian
     pi-coding-agent
+    openrocket
 
     # WM packages
     mako

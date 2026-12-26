@@ -10,7 +10,7 @@
 
   wayland.windowManager.sway = {
     enable = true;
-    xwayland = false;
+    xwayland = true;
 
     # Necessary to enable custom keyboard layout
     checkConfig = false;
