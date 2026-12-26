@@ -11,6 +11,7 @@
     ../../modules/home/statusbar.nix
     ../../modules/home/sway.nix
     ../../modules/home/swayidle.nix
+    ../../modules/home/wofi.nix
     ../../modules/home/zsh.nix
   ];
 

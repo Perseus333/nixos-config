@@ -9,7 +9,6 @@
     pi-coding-agent
 
     # WM packages
-    wofi
     mako
     grim
     slurp
