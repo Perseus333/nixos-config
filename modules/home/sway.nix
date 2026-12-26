@@ -70,6 +70,12 @@
         };
       };
 
+      seat = {
+        "seat0" = {
+          xcursor_theme = "Adwaita 18";
+        };
+      };
+
       startup = [
         # Hyprland Dwindle-like autotiling
         { command = "autotiling-rs"; }
