@@ -70,6 +70,12 @@
         };
       };
 
+      output = {
+        "*" = {
+          bg = "#2d353b solid_color";
+        };
+      };
+
       seat = {
         "seat0" = {
           xcursor_theme = "Adwaita 18";

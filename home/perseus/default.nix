@@ -10,7 +10,6 @@
     ../../modules/home/packages.nix
     ../../modules/home/statusbar.nix
     ../../modules/home/sway.nix
-    ../../modules/home/swaybg.nix
     ../../modules/home/swayidle.nix
     ../../modules/home/zsh.nix
   ];
