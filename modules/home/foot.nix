@@ -11,6 +11,7 @@
         font = "UbuntuMono Nerd Font:size=9";
         dpi-aware = "yes"; # Reads scale from Sway; sharp text on HiDPI.
         pad = "10x10";
+        resize-by-cells = "no";
       };
 
       cursor = {

@@ -33,7 +33,7 @@
 
           "${mod}+w" = "kill";
           "${mod}+m" = "exec ${config.home.homeDirectory}/.local/bin/sway-maximize";
-          "${mod}+Shift+m" = "fullscreen toggle";
+          "${mod}+Shift+m" = "exec ${config.home.homeDirectory}/.local/bin/sway-maximize hidebar";
 
           "${mod}+p" =
             ''exec grim -g "$(slurp)" - | tee ~/Pictures/Screenshots/Screenshot_$(date +%Y%m%d-%H%M%S).png | wl-copy'';
@@ -48,6 +48,7 @@
 
           "${mod}+Right" = "exec ${config.home.homeDirectory}/.local/bin/cyclon next";
           "${mod}+Left" = "exec ${config.home.homeDirectory}/.local/bin/cyclon prev";
+          "Alt+Tab" = "exec ${config.home.homeDirectory}/.local/bin/cyclon next";
 
           "${mod}+Shift+Left" = "exec ${config.home.homeDirectory}/.local/bin/sway-tile resize left";
           "${mod}+Shift+Right" = "exec ${config.home.homeDirectory}/.local/bin/sway-tile resize right";
@@ -98,6 +99,7 @@
         { command = "autotiling-rs"; }
         { command = "${config.home.homeDirectory}/.local/bin/smart-borders"; }
         { command = "${config.home.homeDirectory}/.local/bin/sway-follow-window"; }
+        { command = "${config.home.homeDirectory}/.local/bin/sway-maximize watch"; }
       ];
 
       defaultWorkspace = "workspace number 1";
