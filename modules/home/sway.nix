@@ -32,7 +32,8 @@
           "${mod}+i" = "exec ${pkgs.helium}/bin/helium";
 
           "${mod}+w" = "kill";
-          "${mod}+m" = "fullscreen toggle";
+          "${mod}+m" = "exec ${config.home.homeDirectory}/.local/bin/sway-maximize";
+          "${mod}+Shift+m" = "fullscreen toggle";
 
           "${mod}+p" =
             ''exec grim -g "$(slurp)" - | tee ~/Pictures/Screenshots/Screenshot_$(date +%Y%m%d-%H%M%S).png | wl-copy'';
@@ -47,6 +48,16 @@
 
           "${mod}+Right" = "exec ${config.home.homeDirectory}/.local/bin/cyclon next";
           "${mod}+Left" = "exec ${config.home.homeDirectory}/.local/bin/cyclon prev";
+
+          "${mod}+Shift+Left" = "exec ${config.home.homeDirectory}/.local/bin/sway-tile resize left";
+          "${mod}+Shift+Right" = "exec ${config.home.homeDirectory}/.local/bin/sway-tile resize right";
+          "${mod}+Shift+Up" = "exec ${config.home.homeDirectory}/.local/bin/sway-tile resize up";
+          "${mod}+Shift+Down" = "exec ${config.home.homeDirectory}/.local/bin/sway-tile resize down";
+
+          "${mod}+Alt+Left" = "exec ${config.home.homeDirectory}/.local/bin/sway-tile move left";
+          "${mod}+Alt+Right" = "exec ${config.home.homeDirectory}/.local/bin/sway-tile move right";
+          "${mod}+Alt+Up" = "exec ${config.home.homeDirectory}/.local/bin/sway-tile move up";
+          "${mod}+Alt+Down" = "exec ${config.home.homeDirectory}/.local/bin/sway-tile move down";
 
           "XF86AudioRaiseVolume" = "exec ${pkgs.wireplumber}/bin/wpctl set-volume @DEFAULT_AUDIO_SINK@ 1%+";
           "XF86AudioLowerVolume" = "exec ${pkgs.wireplumber}/bin/wpctl set-volume @DEFAULT_AUDIO_SINK@ 1%-";
@@ -86,6 +97,7 @@
         # Hyprland Dwindle-like autotiling
         { command = "autotiling-rs"; }
         { command = "${config.home.homeDirectory}/.local/bin/smart-borders"; }
+        { command = "${config.home.homeDirectory}/.local/bin/sway-follow-window"; }
       ];
 
       defaultWorkspace = "workspace number 1";
@@ -93,6 +105,10 @@
         "2" = [
           { app_id = "^helium$"; }
           { class = "^Helium$"; }
+        ];
+        "4" = [
+          { app_id = "^obsidian$"; }
+          { class = "^obsidian$"; }
         ];
       };
     };
@@ -109,6 +125,26 @@
     source = ../../scripts/smart-borders.sh;
     executable = true;
   };
+
+  home.file.".local/bin/sway-follow-window" = {
+    source = ../../scripts/sway-follow-window.sh;
+    executable = true;
+  };
+
+  home.file.".local/bin/sway-tile" = {
+    source = ../../scripts/sway-tile.sh;
+    executable = true;
+  };
+
+  home.file.".local/bin/sway-maximize" = {
+    source = ../../scripts/sway-maximize.sh;
+    executable = true;
+  };
+
+  wayland.windowManager.sway.extraConfig = ''
+    bindgesture swipe:3:left workspace next
+    bindgesture swipe:3:right workspace prev
+  '';
 
   home.pointerCursor = {
     enable = true;

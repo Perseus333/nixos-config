@@ -62,14 +62,15 @@ In no particular order:
 ## To Do
 
 ### High Priority
-
+- [ ] Fix ZSH weird writing stuff
 ### Low priority
-- [] Make physical volume buttons work
+- [ ] Make physical volume buttons work
 - [ ] Port Obsidian folder
 - [ ] Install main applications
 - [ ] Add impermanence to avoid bloat
 
 ## Done
+- [x] Full hyprland shortcut parity
 - [x] Add proper git credentials for perseus
 - [x] Make the mousepad tap work
 - [x] Join with ivy nixos-config
