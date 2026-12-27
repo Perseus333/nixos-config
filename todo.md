@@ -62,7 +62,10 @@ In no particular order:
 ## To Do
 
 ### High Priority
-- [ ] Fix ZSH weird writing stuff
+- [ ] Consider switching to st terminal
+- [ ] Consider starting to apply hardening steps such as:
+    - [ ] LUKS
+    - [ ] Other stuff in ~/Documents/client-attack-vectors.md
 ### Low priority
 - [ ] Make physical volume buttons work
 - [ ] Port Obsidian folder
@@ -70,6 +73,7 @@ In no particular order:
 - [ ] Add impermanence to avoid bloat
 
 ## Done
+- [x] Fix ZSH weird writing stuff
 - [x] Full hyprland shortcut parity
 - [x] Add proper git credentials for perseus
 - [x] Make the mousepad tap work

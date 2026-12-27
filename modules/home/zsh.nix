@@ -25,6 +25,9 @@ in
       setopt prompt_subst
       PROMPT='${promptDir}δ '
 
+      bindkey -e
+      bindkey '^[[1;5D' backward-word
+      bindkey '^[[1;5C' forward-word
     '';
   };
 }
