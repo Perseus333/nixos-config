@@ -1,9 +1,9 @@
-{ pkgs, ... }:
+{ pkgs, inputs, ... }:
 {
   imports = [
     ./bluetooth.nix
     ./desktop.nix
-    ./ivanti-vpn.nix
+    inputs.ivanti-secure-access.nixosModules.default
     ./xkb.nix
   ];
 

@@ -194,6 +194,26 @@
         "type": "github"
       }
     },
+    "ivanti-secure-access": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798411142,
+        "narHash": "sha256-u3ZVwnSCqI84gHamuCGXIOgD+3Dc2wg5Y+wiGmGGcvA=",
+        "owner": "Perseus333",
+        "repo": "ivanti-secure-access",
+        "rev": "c7aa90356f9e766881de5cf0f5f2852d844629aa",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Perseus333",
+        "repo": "ivanti-secure-access",
+        "type": "github"
+      }
+    },
     "nix-minecraft": {
       "inputs": {
         "flake-compat": "flake-compat_2",
@@ -318,6 +338,7 @@
         "helium-browser": "helium-browser",
         "home-manager": "home-manager",
         "impermanence": "impermanence",
+        "ivanti-secure-access": "ivanti-secure-access",
         "nix-minecraft": "nix-minecraft",
         "nixpkgs": "nixpkgs_5",
         "nixpkgs-unstable": "nixpkgs-unstable",

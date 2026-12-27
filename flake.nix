@@ -22,6 +22,10 @@
     nix-minecraft.url = "github:Infinidoge/nix-minecraft";
     deploy-rs.url = "github:serokell/deploy-rs";
     aint.url = "github:Perseus333/aint";
+    ivanti-secure-access = {
+      url = "github:Perseus333/ivanti-secure-access";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     helium-browser = {
       url = "github:ominit/helium-browser-flake";
       inputs.nixpkgs.follows = "nixpkgs";
