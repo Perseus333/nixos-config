@@ -3,6 +3,7 @@
   imports = [
     ./bluetooth.nix
     ./desktop.nix
+    ./ivanti-vpn.nix
     ./xkb.nix
   ];
 
