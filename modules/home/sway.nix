@@ -19,8 +19,47 @@
       modifier = "Mod4"; # Super Key
       terminal = "foot";
 
-      window.border = 1;
+      window.border = 2;
       window.titlebar = false;
+
+      colors = {
+        background = "#2d353b";
+        focused = {
+          border = "#a7c080";
+          background = "#2d353b";
+          text = "#d3c6aa";
+          indicator = "#a7c080";
+          childBorder = "#a7c080";
+        };
+        focusedInactive = {
+          border = "#3d484d";
+          background = "#2d353b";
+          text = "#d3c6aa";
+          indicator = "#3d484d";
+          childBorder = "#3d484d";
+        };
+        unfocused = {
+          border = "#3d484d";
+          background = "#2d353b";
+          text = "#859289";
+          indicator = "#3d484d";
+          childBorder = "#3d484d";
+        };
+        urgent = {
+          border = "#e67e80";
+          background = "#2d353b";
+          text = "#d3c6aa";
+          indicator = "#e67e80";
+          childBorder = "#e67e80";
+        };
+        placeholder = {
+          border = "#2d353b";
+          background = "#2d353b";
+          text = "#d3c6aa";
+          indicator = "#2d353b";
+          childBorder = "#2d353b";
+        };
+      };
 
       keybindings =
         let

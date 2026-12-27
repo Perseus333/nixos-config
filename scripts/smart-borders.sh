@@ -15,10 +15,10 @@ apply() {
       | recurse(.nodes[]?)
       | select((.nodes // []) | length == 0)
       | select(.type? == "con")
-      | (if $n == 1 then "none" else "pixel 1" end) as $want
+      | (if $n == 1 then "none" else "pixel 2" end) as $want
       | select(
           ($want == "none" and .border != "none") or
-          ($want == "pixel 1" and (.border != "pixel" or .current_border_width != 1))
+          ($want == "pixel 2" and (.border != "pixel" or .current_border_width != 2))
         )
       | "[con_id=\(.id)] border \($want)"
     ] | join("; ")
