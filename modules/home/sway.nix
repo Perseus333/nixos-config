@@ -196,7 +196,11 @@
     x11.enable = true;
   };
 
+  gtk.enable = true;
   gtk.colorScheme = "dark";
+
+  qt.enable = true;
+  qt.platformTheme.name = "gtk3";
 
   xdg.configFile."xkb/symbols/es-cm".source = ../client/xkb/es-cm;
 }

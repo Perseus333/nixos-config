@@ -67,11 +67,12 @@ In no particular order:
     - [ ] Other stuff in ~/Documents/client-attack-vectors.md
 ### Low priority
 - [ ] Make physical volume buttons work
-- [ ] Port Obsidian folder
-- [ ] Install main applications
 - [ ] Add impermanence to avoid bloat
 
 ## Done
+- [x] Port Obsidian folder
+- [x] Install main applications
+- [x] Set GTK (and QT?) themes to dark
 - [x] Fix ZSH weird writing stuff
 - [x] Full hyprland shortcut parity
 - [x] Add proper git credentials for perseus
