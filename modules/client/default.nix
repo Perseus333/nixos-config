@@ -10,6 +10,8 @@
   ivy.roles.client.enable = true;
   ivy.user.name = "perseus";
 
+  services.ivanti-secure-access.enable = true;
+
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
   boot.kernelPackages = pkgs.linuxPackages_latest;

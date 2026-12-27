@@ -201,11 +201,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798411142,
-        "narHash": "sha256-u3ZVwnSCqI84gHamuCGXIOgD+3Dc2wg5Y+wiGmGGcvA=",
+        "lastModified": 1798413657,
+        "narHash": "sha256-w5Oi+xPKpL0BbopzLNlAl/W3zLzPVH1nS+20Dnb73RY=",
         "owner": "Perseus333",
         "repo": "ivanti-secure-access",
-        "rev": "c7aa90356f9e766881de5cf0f5f2852d844629aa",
+        "rev": "fb689c39a4e942a846958d176a390354a9d55fdf",
         "type": "github"
       },
       "original": {
