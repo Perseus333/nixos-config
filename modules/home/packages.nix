@@ -25,6 +25,7 @@
 
     # CLI utilities
     fastfetch
+    jq
     numbat
     ps_mem
     ripgrep
@@ -43,14 +44,5 @@
     xkbcomp
     setxkbmap
     libxkbcommon
-
-    # Fonts
-    nerd-fonts.ubuntu-mono
-    nerd-fonts.jetbrains-mono
-
-    # Dependencies
-    noto-fonts
-    noto-fonts-color-emoji
-    jq
   ];
 }
