@@ -7,7 +7,16 @@
     helium
     obsidian
     pi-coding-agent
+    kicad
     openrocket
+    libreoffice
+    gparted
+    nautilus
+
+    # File readers
+    mpv
+    swayimg
+    zathura
 
     # WM packages
     mako
@@ -15,14 +24,14 @@
     slurp
 
     # CLI utilities
-    wl-clipboard
-    tree
     fastfetch
-    ps_mem
-    yazi
     numbat
+    ps_mem
+    ripgrep
+    tree
     unzip
     wget
+    wl-clipboard
 
     # Dev packages
     nodejs

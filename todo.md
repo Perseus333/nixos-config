@@ -62,7 +62,6 @@ In no particular order:
 ## To Do
 
 ### High Priority
-- [ ] Consider switching to st terminal
 - [ ] Consider starting to apply hardening steps such as:
     - [ ] LUKS
     - [ ] Other stuff in ~/Documents/client-attack-vectors.md
