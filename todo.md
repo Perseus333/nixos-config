@@ -61,15 +61,15 @@ In no particular order:
 
 ## To Do
 
-- [ ] Consider adding TPM after lanzaboote
-- [ ] Firmware admin panel password
-- [ ] Firmware update
 - [ ] Other points in ~/Documents/client-attack-vectors.md
 - [ ] USB rubber duck guard
 - [ ] Fix /boot/loader/random-seed visible to world
 - [ ] Make physical volume buttons work
 
 ## Done
+- [x] Firmware update
+- [x] Firmware admin panel password
+- [x] Consider adding TPM after lanzaboote
 - [x] Add secure boot via lanzaboote
 - [x] Evaluate tmp as tmpfs & nix build dir
 - [x] Auto clean /tmp 
