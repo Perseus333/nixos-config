@@ -16,6 +16,7 @@
     wget
     btop
     ncdu
+    restic
 
     # Networking
     iproute2
