@@ -62,16 +62,17 @@ In no particular order:
 ## To Do
 
 ### High Priority
-- [ ] Auto clean /tmp 
-- [ ] Evaluate tmp as tmpfs & nix build dir
-- [ ] Consider starting to apply hardening steps such as:
-    - [ ] LUKS
-    - [ ] Other stuff in ~/Documents/client-attack-vectors.md
+- [ ] Other stuff in ~/Documents/client-attack-vectors.md
+- [ ] Fix /boot/loader/random-seed visible to world
 ### Low priority
 - [ ] Make physical volume buttons work
-- [ ] Add impermanence to avoid bloat
 
 ## Done
+- [x] Evaluate tmp as tmpfs & nix build dir
+- [x] Auto clean /tmp 
+- [x] Evaluate impermanence - not worth
+- [x] Enable LUKS
+- [x] Migrate to btrfs
 - [x] Port Obsidian folder
 - [x] Install main applications
 - [x] Set GTK (and QT?) themes to dark
