@@ -12,6 +12,8 @@
   boot.kernelPackages = pkgs.linuxPackages_latest;
   boot.tmp.cleanOnBoot = true;
 
+  boot.initrd.luks.devices.cryptroot.crypttabExtraOpts = [ "tpm2-device=auto" ];
+
   boot.initrd.kernelModules = [
     "pinctrl_tigerlake"
     "intel_lpss_pci"
