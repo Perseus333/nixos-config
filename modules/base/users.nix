@@ -50,8 +50,7 @@ in
     };
 
     systemd.tmpfiles.rules = [
-      # Allows non to access the sops-key
-      "d  /var/lib/sops-nix           0700  non  users          -  -"
+      "d  /var/lib/sops-nix           0700  root  root           -  -"
 
       # Automatic ownership for new files
       "d  /srv/media                  0755  non  users          -  -"

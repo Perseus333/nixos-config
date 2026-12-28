@@ -21,7 +21,4 @@
     keep = lib.mkDefault 5;
   };
 
-  environment.sessionVariables = {
-    SOPS_AGE_KEY_FILE = "/var/lib/sops-nix/key.txt";
-  };
 }
