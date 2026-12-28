@@ -142,6 +142,29 @@
 
       checks = builtins.mapAttrs (system: deployLib: deployLib.deployChecks self.deploy) deploy-rs.lib;
 
-      packages.${system}.ivy-docs = self.nixosConfigurations.venti.config.system.build.ivy-docs;
+      packages.${system} =
+        let
+          docs = nixpkgs.lib.nixosSystem {
+            inherit system;
+            specialArgs = { secrets = "${self}/secrets"; };
+            modules = [
+              sops-nix.nixosModules.sops
+              ./modules/base/gen-docs.nix
+              ./modules/base/hardening-profiles.nix
+              ./modules/base/roles.nix
+              ./modules/base/users.nix
+              ./modules/base/zfs.nix
+              ./modules/networking/firewall-zones.nix
+              ./modules/networking/port-map.nix
+              {
+                networking.hostName = "docs";
+                system.stateVersion = "26.05";
+              }
+            ];
+          };
+        in
+        {
+          ivy-docs = docs.config.system.build.ivy-docs;
+        };
     };
 }

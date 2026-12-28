@@ -19,6 +19,11 @@ let
       fi
 
       sudo env NIX_REMOTE=daemon nixos-rebuild "$action" --flake "$HOME/nixos#$host" "''${extra_args[@]}"
+
+      docs_script="$HOME/nixos/scripts/update-ivy-docs.sh"
+      if [[ -x "$docs_script" ]] && ! "$docs_script" --check >/dev/null 2>&1; then
+        echo "Ivy options changed; run update-ivy-docs to regenerate docs/ivy-options.md"
+      fi
     '';
   };
 
