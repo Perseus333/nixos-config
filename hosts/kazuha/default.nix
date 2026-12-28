@@ -2,7 +2,7 @@
 {
   imports = [
     ./hardware-configuration.nix
-    ./storage.nix
+    ./disko.nix
     # Add later when properly configured
     #./wireguard.nix
     ../../modules/base

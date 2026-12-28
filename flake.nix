@@ -118,6 +118,7 @@
         kazuha = mkHost {
           host = ./hosts/kazuha;
           home = ./home/perseus;
+          extraModules = [ disko.nixosModules.disko ];
         };
       };
 
