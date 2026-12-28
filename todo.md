@@ -61,13 +61,16 @@ In no particular order:
 
 ## To Do
 
-### High Priority
-- [ ] Other stuff in ~/Documents/client-attack-vectors.md
+- [ ] Consider adding TPM after lanzaboote
+- [ ] Firmware admin panel password
+- [ ] Firmware update
+- [ ] Other points in ~/Documents/client-attack-vectors.md
+- [ ] USB rubber duck guard
 - [ ] Fix /boot/loader/random-seed visible to world
-### Low priority
 - [ ] Make physical volume buttons work
 
 ## Done
+- [x] Add secure boot via lanzaboote
 - [x] Evaluate tmp as tmpfs & nix build dir
 - [x] Auto clean /tmp 
 - [x] Evaluate impermanence - not worth

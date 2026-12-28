@@ -30,6 +30,10 @@
       url = "github:ominit/helium-browser-flake";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    lanzaboote = {
+      url = "github:nix-community/lanzaboote/v1.2.0";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -45,6 +49,7 @@
       impermanence,
       aint,
       helium-browser,
+      lanzaboote,
       ...
     }@inputs:
     let
@@ -118,7 +123,10 @@
         kazuha = mkHost {
           host = ./hosts/kazuha;
           home = ./home/perseus;
-          extraModules = [ disko.nixosModules.disko ];
+          extraModules = [
+            disko.nixosModules.disko
+            lanzaboote.nixosModules.lanzaboote
+          ];
         };
       };
 
