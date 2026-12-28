@@ -5,4 +5,5 @@
   ];
 
   services.ivanti-secure-access.enable = true;
+  services.fwupd.enable = true;
 }
