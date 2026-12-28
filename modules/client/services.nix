@@ -5,5 +5,8 @@
   ];
 
   services.ivanti-secure-access.enable = true;
-  services.fwupd.enable = true;
+  services.fwupd = {
+    enable = true;
+    daemonSettings.OnlyTrusted = false;
+  };
 }
