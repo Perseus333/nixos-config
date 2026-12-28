@@ -62,6 +62,8 @@ In no particular order:
 ## To Do
 
 ### High Priority
+- [ ] Auto clean /tmp 
+- [ ] Evaluate tmp as tmpfs & nix build dir
 - [ ] Consider starting to apply hardening steps such as:
     - [ ] LUKS
     - [ ] Other stuff in ~/Documents/client-attack-vectors.md
