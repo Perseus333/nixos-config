@@ -173,7 +173,4 @@
       ];
     };
   };
-
-  # User management
-  users.groups.searx.members = ["nginx"];
 }

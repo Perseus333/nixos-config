@@ -66,8 +66,6 @@
 
   systemd.tmpfiles.rules = [
     "d  /srv/files/hot-storage      2770  syncthing  private-files  -  -"
-    "d  /srv/media/immich-ingest    2770  syncthing  private-files  -  -"
-    "d  /srv/media/harmonics        2770  syncthing  public-files   -  -"
   ];
 
   systemd.services.syncthing.serviceConfig = {
