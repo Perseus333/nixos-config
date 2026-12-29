@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ ... }:
 {
   imports = [
     ../common.nix
@@ -16,5 +16,4 @@
 
   home.stateVersion = "26.05";
 
-  programs.git.signing.key = lib.mkForce "${config.home.homeDirectory}/.ssh/id_yubikey_3755.pub";
 }
