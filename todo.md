@@ -63,11 +63,12 @@ In no particular order:
 
 ## To Do
 
+- [ ] Replace sudo for run0
 - [ ] Audit security of derived age key implementation by 3rd party
 - [ ] Other points in ~/Documents/client-attack-vectors.md
 - [ ] Fix /boot/loader/random-seed visible to world
 - [ ] Make physical volume buttons work
-
+ Replace sudo for run0
 ## Done
 - [x] USB rubber duck guard - not worth
 - [x] Firmware update

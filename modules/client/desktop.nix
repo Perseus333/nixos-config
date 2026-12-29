@@ -1,8 +1,6 @@
 { pkgs, ... }:
 
 {
-  services.xserver.enable = true;
-
   programs.sway.enable = true;
 
   # Audio (recommended for Waybar's pulseaudio module)
