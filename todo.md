@@ -63,12 +63,13 @@ In no particular order:
 
 ## To Do
 
+- [ ] Audit security of derived age key implementation by 3rd party
 - [ ] Other points in ~/Documents/client-attack-vectors.md
-- [ ] USB rubber duck guard
 - [ ] Fix /boot/loader/random-seed visible to world
 - [ ] Make physical volume buttons work
 
 ## Done
+- [x] USB rubber duck guard - not worth
 - [x] Firmware update
 - [x] Firmware admin panel password
 - [x] Consider adding TPM after lanzaboote

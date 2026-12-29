@@ -50,7 +50,6 @@
           "~/.ssh/id_yubikey_3755"
           "~/.ssh/id_yubikey_4022"
         ];
-        forwardAgent = true;
         port = osConfig.ports.ssh;
       };
       "xiao-wg" = {
@@ -60,7 +59,6 @@
           "~/.ssh/id_yubikey_3755"
           "~/.ssh/id_yubikey_4022"
         ];
-        forwardAgent = true;
         port = osConfig.ports.ssh;
       };
     };

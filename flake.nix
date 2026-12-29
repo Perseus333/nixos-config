@@ -136,7 +136,6 @@
           user = "non";
           path = deploy-rs.lib.${system}.activate.nixos self.nixosConfigurations.xiao;
           sshUser = "non";
-          sshOpts = [ "-A" ];
         };
       };
 
