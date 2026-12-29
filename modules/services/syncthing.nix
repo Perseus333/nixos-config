@@ -18,7 +18,7 @@
     overrideFolders = true;
 
     settings = {
-      guiAddress = "0.0.0.0:${ toString config.ports.syncthing}";
+      guiAddress = "127.0.0.1:${ toString config.ports.syncthing}";
       gui = {
         user = "perseus";
         passwordFile = config.sops.secrets."syncthing-pwd".path;

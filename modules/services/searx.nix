@@ -15,7 +15,7 @@
 
     uwsgiConfig = {
       socket = "/run/searx/searx.sock";
-      http = ":${toString config.ports.searxng}";
+      http = "127.0.0.1:${toString config.ports.searxng}";
       chmod-socket = "660";
     };
 
