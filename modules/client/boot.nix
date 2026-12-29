@@ -10,6 +10,16 @@
 
   environment.systemPackages = [ pkgs.sbctl ];
   boot.kernelPackages = pkgs.linuxPackages_latest;
+  boot.kernelParams = [
+    "slab_nomerge"
+    "page_alloc.shuffle=1"
+    "vsyscall=none"
+    "module.sig_enforce=1"
+    "vdso32=0"
+    "ia32_emulation=0"
+    "lockdown=confidentiality"
+  ];
+  security.lsm = [ "lockdown" ];
   boot.tmp.cleanOnBoot = true;
 
   boot.initrd.luks.devices.cryptroot.crypttabExtraOpts = [ "tpm2-device=auto" ];
