@@ -6,7 +6,6 @@
     # User applications
     helium
     obsidian
-    pi-coding-agent
     kicad
     openrocket
     libreoffice

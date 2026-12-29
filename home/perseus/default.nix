@@ -7,6 +7,7 @@
     ../../modules/home/mako.nix
     ../../modules/home/nvim.nix
     ../../modules/home/packages.nix
+    ../../modules/home/pi.nix
     ../../modules/home/statusbar.nix
     ../../modules/home/sway.nix
     ../../modules/home/swayidle.nix
