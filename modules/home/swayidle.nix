@@ -35,11 +35,11 @@ in
     timeouts = [
       {
         timeout = 300;
-        command = "${brightness} --save && ${brightness} s 10%";
+        command = "${brightness} --save && ${brightness} s 10% && ${lock}";
         resumeCommand = "${brightness} --restore";
       }
       {
-        timeout = 301;
+        timeout = 900;
         command = "${pkgs.systemd}/bin/systemctl suspend";
       }
     ];
