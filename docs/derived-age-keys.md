@@ -156,15 +156,6 @@ Version 2 changes the derivation so each name gets its own YubiKey challenge, ra
 11. Rotate the actual secret values if the old keys may have leaked. Old ciphertext in git history stays readable with old keys.
 12. Delete old key backups only after the new keys are verified.
 
-The helper script `scripts/migrate-sops-v2.py` automates steps 4-10, installing only the kazuha and xiao runtime keys. It expects the new keys in `~/Documents/keychain-v2` named `<name>-<token>.txt` (for example `kazuha-3755.txt`), uses `global-3755.txt` as the new global key, and uses `kazuha-3755.txt`/`xiao-3755.txt` for the runtime keys by default:
-
-```sh
-python3 scripts/migrate-sops-v2.py \
-  --old-global ~/Documents/keychain/<old-global-key>.txt
-```
-
-Use `--new-global`, `--kazuha-key`, `--xiao-key`, or `--xiao-host` to override the defaults. The script backs up `.sops.yaml` to `/tmp` before editing.
-
 ### Key files
 
 - `scripts/derive-age-key.py`: derivation and YubiKey setup script.

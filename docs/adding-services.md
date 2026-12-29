@@ -1,8 +1,8 @@
 # Adding services
 
-When adding a new service, you will need to specify it's configuration throughout several files depending on its use-case and requirements.
+When adding a new service, you will need to specify its configuration throughout several files depending on its use-case and requirements.
 
-(TODO: Reduce the amount of files needed to be modfied to add new services)
+(TODO: Reduce the amount of files needed to be modified to add new services)
 
 All services:
 - `modules/services/SERVICE_NAME.nix`
@@ -14,8 +14,8 @@ If it needs to be accessible from the network:
 - `hosts/HOST/caddy-conf.nix`
 - `modules/networking/unbound.nix`
 
-If it requires accessing from outside the wireguard network (LAN, or public internet):
-- `hosts/HOST/fw-zones-conf.nix`
+If it requires access from outside the wireguard network (LAN, or public internet):
+- `modules/networking/fw-zones-conf.nix`
 
 
 ## Minimum requirements
@@ -35,7 +35,7 @@ First you'll need to define the module. The general rule of thumb is to declare 
 }
 ```
 
-You'll also need to add the serice to the default list of services (most likely); just append the name of the service to the imports list, this will add it to the host if it includes this module (TODO: Set it to the `server` role):
+You'll also need to add the service to the default list of services (most likely); just append the name of the service to the imports list, this will add it to the host if it includes this module (TODO: Set it to the `server` role):
 
 `modules/services/default.nix`
 
@@ -49,7 +49,7 @@ You'll also need to add the serice to the default list of services (most likely)
 }
 ```
 
-You should also harden the service; to do so, add it's systemd unit name into the specified file. Regardless of the contents of the list (but only so long as a list is defined) the unit will be applied the base profile which provides maximum hardening. If any of the settings causes breakage, you may specify additional profiles like "usesJIT" to ensure correct functioning. You should be deliberate with the profiles and only enable them iff they casue breakage. 
+You should also harden the service; to do so, add its systemd unit name into the specified file. Regardless of the contents of the list (but only so long as a list is defined) the unit will be applied the base profile which provides maximum hardening. If any of the settings causes breakage, you may specify additional profiles like "usesJIT" to ensure correct functioning. You should be deliberate with the profiles and only enable them if they cause breakage. 
 
 `hosts/HOST/hardening-assignments.nix`
 
@@ -68,7 +68,7 @@ You should also harden the service; to do so, add it's systemd unit name into th
 
 You'll probably want to access most of the services that you spin up from your clients, and preferably see a neat web-UI. To do so you'll need to set up Caddy and Unbound to recognize them, as well as configure their port in a way that does not conflict with other services.
 
-To set the port, create an entry in `modules/networking/port-map.nix` and there place the name of your service in it's corresponding place, sorted by their port number. Services with a larger port number should go after, it's not alphabetical.
+To set the port, create an entry in `modules/networking/port-map.nix` and there place the name of your service in its corresponding place, sorted by their port number. Services with a larger port number should go after; it's not alphabetical.
 
 `modules/networking/port-map.nix`
 
@@ -91,7 +91,7 @@ You'll want to specify that port in the service config file. For most services, 
 ```nix
 { config, ... }:
 {
-  service.SERVICE_NAME = {
+  services.SERVICE_NAME = {
     enable = true;
     port = config.ports.SERVICE_NAME;
     # ...

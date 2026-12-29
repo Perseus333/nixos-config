@@ -1,10 +1,10 @@
 # Backups Setup
 
-As of writing only 2 hosts are declared:
+As of writing only 2 hosts are backed up:
 - Venti: main server
 - Xiao: wireguard relay
 
-Xiao, being just a relay has no state and is fully declared in this config, thus, it needs to backups. For that reason this will only cover Venti (formerly Pandora).
+Xiao, being just a relay has no state and is fully declared in this config, thus it needs no backups. For that reason this will only cover Venti.
 
 All of the backups are done in incremental snapshots in [Restic](https://restic.net/) repositories and hey are managed automatically with [Backrest](https://garethgeorge.github.io/backrest/). All of the repositories are encrypted with a strong key named after them.
 
@@ -19,12 +19,12 @@ This may change in time, but for now there are 3 main backed up repositories:
 |Repository      | Use                                                   |
 |----------------|-------------------------------------------------------|
 |`hot-storage`   |Relevant but lightweight userfiles from my workstation |
-|`media-pandora` |`/srv/media` backup. Heavy files synced in venti       |
-|`pandora-self`  |Persistent directories from venti, configs, DBs, etc.  |
+|`media-venti`   |`/srv/media` backup. Heavy files synced in venti       |
+|`venti-self`    |Persistent directories from venti, configs, DBs, etc.  |
 
 
 ### hot-storage
-These are files that do not belong to Venti, but rather to my personal workstation or other devices. They would've been synced with Syncthing and contain just the essential documents from that device. The most notable path would be `/srv/private/sync/hot-storage` where my laptop files are.
+These are files that do not belong to Venti, but rather to my personal workstation or other devices. They would've been synced with Syncthing and contain just the essential documents from that device. The most notable path is `/srv/files/hot-storage`, where my laptop files are.
 
 Backs up:
 - /srv/files/
@@ -35,14 +35,13 @@ Preserve: 100 yearly; 12 monthly; 30 daily
 Expected Size: 10~50 GB
 
 
-### media-pandora
+### media-venti
 Backs up large files served by services. Note, if the contents are lightweight enough (like Radicale's CalDAV) then they are saved in their own /var/lib. 
 
 `/srv/media` has videos, images, music and books, aka. media lol.
 
 Backs up:
 - /srv/media
-- /srv/minecraft
 
 When to back up: Weekly
 Preserve: 100 yearly; 6 monthly; 8 weekly
@@ -50,24 +49,19 @@ Preserve: 100 yearly; 6 monthly; 8 weekly
 Expected Size: 100~500 GB
 
 
-### pandora-self
+### venti-self
 Backs up the configs and DBs of services and the essential state of the system. It includes slightly more than strictly necessary to avoid any form of data loss.
-
-Excludes AI models because they take too much space and can always be re-downloaded.
 
 Backs up:
 - /etc
 - /home
 - /root
 - /srv/bak
-- /srv/data
 - /var/lib
 - /var/log
 
 Excludes:
 
-- /var/lib/private/ollama/models/blobs
-- /var/lib/private/open-webui
 - /var/lib/systemd/coredump
 
 When to back up: Nightly
@@ -136,15 +130,14 @@ hot-storage-plan:
 
 ---
 
-media-pandora-plan:
+media-venti-plan:
 
 ```json
 {
-  "id": "media-pandora-plan",
-  "repo": "media-pandora",
+  "id": "media-venti-plan",
+  "repo": "media-venti",
   "paths": [
-    "/srv/media",
-    "/srv/minecraft"
+    "/srv/media"
   ],
   "excludes": [],
   "iexcludes": [],
@@ -180,24 +173,21 @@ media-pandora-plan:
 
 ---
 
-pandora-self-plan:
+venti-self-plan:
 
 ```json
 {
-  "id": "pandora-self-plan",
-  "repo": "pandora-self",
+  "id": "venti-self-plan",
+  "repo": "venti-self",
   "paths": [
     "/etc",
     "/home",
     "/root",
     "/srv/bak",
-    "/srv/data",
     "/var/lib",
     "/var/log"
   ],
   "excludes": [
-    "/var/lib/private/ollama/models/blobs",
-    "/var/lib/private/open-webui/",
     "/var/lib/systemd/coredump"
   ],
   "iexcludes": [],
@@ -268,13 +258,13 @@ hot-storage:
 
 ---
 
-media-pandora:
+media-venti:
 
 ```json
 {
-  "id": "media-pandora",
+  "id": "media-venti",
   "guid": "RE-GENERATE_IT",
-  "uri": "/mnt/backup/media-pandora",
+  "uri": "/mnt/backup/media-venti",
   "password": "YOU_SHOULD_HAVE_IT",
   "env": [],
   "flags": [],
@@ -303,13 +293,13 @@ media-pandora:
 
 ---
 
-pandora-self:
+venti-self:
 
 ```json
 {
-  "id": "pandora-self",
+  "id": "venti-self",
   "guid": "RE-GENERATE_IT",
-  "uri": "/mnt/backup/pandora-self",
+  "uri": "/mnt/backup/venti-self",
   "password": "YOU_SHOULD_HAVE_IT",
   "env": [],
   "flags": [],

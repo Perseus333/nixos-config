@@ -6,7 +6,7 @@ Before starting, you probably want to recover 2 files:
 
 1. Age key file already registered in `.sops.yaml` - This will unlock the secrets, otherwise they will need to be re-generated, that is outside of the scope of this guide.
 
-2. Service data, as of the current configuration, the data is backed up in the secondary 1.8 TB disk. There should be at least 3 restic repositories, the only ones that matter are: `pandora-self` (may be changed to `venti-self`) and `media-pandora` (may be changed to `media-venti`). Under the `*-self` repository, there should exist the file `/var/lib/sops-nix/key.txt`. In theory the public key listed there, should be present in `.sops.yaml` and can be used for it. If you're me, you should also have the `kazhuha` key somewhere in your workstation. 
+2. Service data: as of the current configuration, the data is backed up in the secondary 1.8 TB disk. There should be at least 3 restic repositories; the ones that matter are `venti-self` and `media-venti`. Under the `venti-self` repository there should be `/var/lib/sops-nix/key.txt`. The public key listed there should be present in `.sops.yaml`. If you're me, you should also have the `kazuha` key somewhere in your workstation.
 
 
 ## Preparing the System
@@ -58,7 +58,7 @@ nvme0n1         259:1    0 931.5G  0 disk              <-- MAIN
   └─cryptsystem 254:0    0 930.5G  0 crypt
 ```
 
-This is fork in the road, depending on your situation skip to any of the following headings:
+This is a fork in the road; depending on your situation skip to any of the following headings:
 
 - [Recovering the main partition](#recovering-the-main-partition)
 - [Recovering the backup partition](#recovering-the-backup-partition)
@@ -89,10 +89,10 @@ The backups are split into several Restic repositories, each encrypted with thei
 1. Install any necessary tools. From previous incidents, these are the most common:
 
 ```sh
-nix-env -iA nixos.ssh-to-age nixos.restic
+nix-env -iA nixos.restic
 ```
 
-2. Mount the backup disk, and inspect it's contents:
+2. Mount the backup disk, and inspect its contents:
 
 ```sh
 mkdir /mnt-bak
@@ -104,15 +104,15 @@ You should at least see these 3 directories (unless it has been changed in the f
 
 ```txt
 drwxr-x--- 7 backrest backrest  4096 Jan 10 13:10 hot-storage
-drwxr-x--- 7 backrest backrest  4096 Jan 10 13:10 media-pandora
-drwxr-x--- 7 backrest backrest  4096 Jan 10 13:10 pandora-self
+drwxr-x--- 7 backrest backrest  4096 Jan 10 13:10 media-venti
+drwxr-x--- 7 backrest backrest  4096 Jan 10 13:10 venti-self
 ```
 
 |Repository      | Use                                                   |
 |----------------|-------------------------------------------------------|
 |`hot-storage`   |Relevant but lightweight userfiles from my workstation |
-|`media-pandora` |`/srv/media` backup. Heavy files synced in venti       |
-|`pandora-self`  |Persistent directories from venti, configs, DBs, etc.  |
+|`media-venti`   |`/srv/media` backup. Heavy files synced in venti       |
+|`venti-self`    |Persistent directories from venti, configs, DBs, etc.  |
 
 3. You may recover the necessary repositories with:
 
@@ -125,8 +125,8 @@ sudo restic -r /mnt-bak/REPOSITORY_NAME restore latest --target ~/bak
 
 ```sh
 sudo mkdir -p /mnt/persist/var/lib/sops-nix/
-sudo cp ~/bak/pandora-self/var/lib/sops-nix/key.txt /mnt/persist/var/lib/sops-nix/
-sudo chmod 400 /mnt/var/lib/sops-nix/key.txt
+sudo cp ~/bak/venti-self/var/lib/sops-nix/key.txt /mnt/persist/var/lib/sops-nix/
+sudo chmod 400 /mnt/persist/var/lib/sops-nix/key.txt
 sudo chmod 700 /mnt/persist/var/lib/sops-nix/
 sudo chown -R root:root /mnt/persist/var/lib/sops-nix/
 ```
@@ -151,13 +151,13 @@ sudo ssh-keygen -t ed25519 -f /mnt/persist/etc/initrd/ssh/initrd_ed25519_key -N 
 sudo ssh-keygen -t ed25519 -f /mnt/persist/etc/ssh/ssh_host_ed25519_key -N ""
 ```
 
-5. Build the NixOS system:
+4. Build the NixOS system:
 
 ```ssh
 sudo nixos-install --flake .#venti --no-root-passwd
 ```
 
-6. Cleanup and power off the server, then when powering it back it, you should land inside it
+5. Cleanup and power off the server, then when powering it back it, you should land inside it
 
 ```
 sudo umount -R /mnt
