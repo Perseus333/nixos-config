@@ -254,6 +254,10 @@ let
       IPAddressAllow = lib.mkForce [ "any" ];
     };
 
+    needsLAN = {
+      IPAddressAllow = lib.mkForce [ "localhost" "10.8.0.0/24" "192.168.0.0/16" ];
+    };
+
     needsProc = {
       # Allows full access to /proc
       ProcSubset = lib.mkForce "all";
