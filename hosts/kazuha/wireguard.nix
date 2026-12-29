@@ -4,7 +4,7 @@ let
 in
 {
   sops.secrets.wg-kazuha-private-key.sopsFile = file;
-  sops.secrets.wg-fedora-venti-psk.sopsFile = file;
+  sops.secrets.wg-kazuha-venti-psk.sopsFile = file;
 
   networking.wg-quick.interfaces.wg-int = {
     # Do not autostart until it's fully working

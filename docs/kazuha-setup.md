@@ -207,7 +207,7 @@ sudo systemd-cryptenroll --wipe-slot=tpm2 \
 
 WireGuard is currently disabled: `./wireguard.nix` is commented out in `hosts/kazuha/default.nix`, and `networking.wg-quick.interfaces.wg-int.autostart = false`. To enable it:
 
-1. Ensure `wg-kazuha-private-key` and `wg-fedora-venti-psk` exist in `secrets/hosts/kazuha.yaml`.
+1. Ensure `wg-kazuha-private-key` and `wg-kazuha-venti-psk` exist in `secrets/hosts/kazuha.yaml`.
 2. Uncomment `./wireguard.nix` in `hosts/kazuha/default.nix`.
 3. Apply the config with `switch-nixos`.
 4. Start it with `sudo systemctl start wg-quick-wg-int`, or set `autostart = true` and rebuild.
