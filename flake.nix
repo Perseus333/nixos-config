@@ -34,6 +34,10 @@
       url = "github:nix-community/lanzaboote/v1.2.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    lad = {
+      url = "github:Perseus333/lad";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -126,6 +130,7 @@
           extraModules = [
             disko.nixosModules.disko
             lanzaboote.nixosModules.lanzaboote
+            inputs.lad.nixosModules.default
           ];
         };
       };

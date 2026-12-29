@@ -245,6 +245,26 @@
         "type": "github"
       }
     },
+    "lad": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798567777,
+        "narHash": "sha256-3jUZLv3Tz3wDzxm/XTtvSVuor2tZX4RRAWvEKdekm8U=",
+        "owner": "Perseus333",
+        "repo": "lad",
+        "rev": "39da21011fe309e31100f3b354d63c6d4f187cc3",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Perseus333",
+        "repo": "lad",
+        "type": "github"
+      }
+    },
     "lanzaboote": {
       "inputs": {
         "crane": "crane",
@@ -416,6 +436,7 @@
         "home-manager": "home-manager",
         "impermanence": "impermanence",
         "ivanti-secure-access": "ivanti-secure-access",
+        "lad": "lad",
         "lanzaboote": "lanzaboote",
         "nix-minecraft": "nix-minecraft",
         "nixpkgs": "nixpkgs_5",
