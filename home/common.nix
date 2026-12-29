@@ -43,6 +43,12 @@
     enable = true;
     enableDefaultConfig = false;
     settings = {
+      "github.com" = {
+        hostname = "github.com";
+        user = "git";
+        identityFile = "~/.ssh/id_yubikey_3755";
+        identitiesOnly = true;
+      };
       "venti-wg" = {
         hostname = "10.8.0.1";
         user = "non";
