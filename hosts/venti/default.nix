@@ -9,6 +9,7 @@
     ./hardware.nix
     ./wireguard.nix
     ../../modules/base
+    ../../modules/networking
     ../../modules/networking/wireless.nix
     ../../modules/services
   ];
@@ -16,7 +17,6 @@
   ivy = {
     # Server role assigns firewall zones & networking modules
     roles.server.enable = true;
-    };
     zfs.enable = true;
   };
 
@@ -28,9 +28,7 @@
   };
 
   # Simple security logs
-  services.journald.extraConfig = ''
-    SystemMaxUse=500M
-  '';
+  services.journald.settings.Journal.SystemMaxUse = "500M";
 
   system.stateVersion = "25.05";
 }

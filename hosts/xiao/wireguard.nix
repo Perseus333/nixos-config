@@ -10,7 +10,7 @@ let
   secret-names = [
     "wg-xiao-private-key"
     "wg-venti-xiao-psk"
-    "wg-fedora-xiao-psk"
+    "wg-kazuha-xiao-psk"
     "wg-xiaomi-xiao-psk"
     "wg-s5e-xiao-psk"
     "wg-mm-xiao-psk"

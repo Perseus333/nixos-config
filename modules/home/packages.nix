@@ -39,6 +39,7 @@
     python3
     gcc
     gnumake
+    cargo
 
     # Keyboard Stuff
     xkbcomp

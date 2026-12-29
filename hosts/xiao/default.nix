@@ -9,7 +9,6 @@
 
 {
   imports = [
-    ./hardening-assignments.nix
     ./hardware.nix
     ./wireguard.nix
     ../../modules/base
@@ -33,7 +32,6 @@
     efiInstallAsRemovable = true;
   };
   boot.loader.efi.efiSysMountPoint = "/boot";
-  boot.initrd.systemd.enable = true;
 
   system.stateVersion = "25.05";
 }

@@ -7,7 +7,6 @@
       efi.canTouchEfiVariables = true;
     };
     initrd = {
-      systemd.enable = true;
       network.enable = true;
       # To always have SSH access even when the system is borked
       # Main resource: https://wiki.nixos.org/wiki/Remote_disk_unlocking

@@ -18,7 +18,8 @@
         domain           = "*.perseuslynx.dev";
         extraDomainNames = [ "perseuslynx.dev" ];
         dnsProvider      = "porkbun";
-        dnsPropagationCheck = true;
+        dnsAuthoritativePropagationCheck = true;
+        dnsRecursivePropagationCheck = true;
         environmentFile = config.sops.secrets.porkbun-dns-token.path;
         group = "caddy";
       };
