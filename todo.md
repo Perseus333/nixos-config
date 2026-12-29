@@ -4,6 +4,8 @@
 
 V1.0 will be the first polished (and probably public) version of this repo. 
 
+- [ ] Bring back online
+- [ ] Remove old venti host key from .sops.yaml
 - [ ] Add docs for specific setups of services, particularly:
   - [ ] Forgejo
   - [ ] Backrest
