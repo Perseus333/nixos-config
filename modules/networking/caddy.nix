@@ -19,11 +19,6 @@ in {
       example     = { "git" = 3000; "vault" = 8222; };
     };
 
-    openFirewall = lib.mkOption {
-      type    = lib.types.bool;
-      default = false;
-      description = "Whether to open port 443 in the firewall. Enable on internet-facing hosts.";
-    };
   };
 
   config = lib.mkIf (cfg.services != {}) {

@@ -110,7 +110,6 @@ let
   ports = config.ports;
 in {
   caddy = {
-    openFirewall = false;
     services = {
       "SUBDOMAIN" = ports.SERVICE_NAME;
 ```

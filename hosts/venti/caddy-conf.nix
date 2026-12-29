@@ -4,7 +4,6 @@ let
   ports = config.ports;
 in {
   caddy = {
-    openFirewall = false;
     services = {
       "ai"     = ports.aint;
       "img"    = ports.immich;
