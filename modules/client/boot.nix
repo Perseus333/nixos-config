@@ -14,10 +14,11 @@
     "slab_nomerge"
     "page_alloc.shuffle=1"
     "vsyscall=none"
-    "module.sig_enforce=1"
     "vdso32=0"
     "ia32_emulation=0"
-    "lockdown=confidentiality"
+    # Do NOT enable module.sig_enforce=1 or lockdown=confidentiality
+    # NixOS kernel does not embed kmodigest module certificates
+    # causes all modules to be rejected at initrd
   ];
   security.lsm = [ "lockdown" ];
   boot.tmp.cleanOnBoot = true;
