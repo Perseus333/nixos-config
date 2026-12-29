@@ -4,16 +4,16 @@
   services.unbound = {
     settings = {
       server = {
-        interface = [ 
-          "127.0.0.1"
-          "10.8.0.1"
+        interface = [
+          "0.0.0.0"
         ];
 
         port = 53;
 
-        access-control = [ 
+        access-control = [
           "127.0.0.1/32 allow"
           "10.8.0.0/24 allow"
+          "192.168.0.0/16 allow"
         ];
 
         root-hints = "${pkgs.dns-root-data}/root.hints";
@@ -82,9 +82,7 @@
           "9.9.9.9@853#dns.quad9.net"
           "149.112.112.112@853#dns.quad9.net"
           "1.1.1.1@853#cloudflare-dns.com"
-          "2606:4700:4700::1111@853#cloudflare-dns.com"
           "1.0.0.1@853#cloudflare-dns.com"
-          "2606:4700:4700::1001@853#cloudflare-dns.com"
         ];
         forward-tls-upstream = true;
         forward-first = false;
