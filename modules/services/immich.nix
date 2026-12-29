@@ -1,19 +1,12 @@
-{ config, lib, pkgs, ... }:
+{ config, pkgs, ... }:
 
-let
-  gpuOverride = {
-    PrivateDevices      = lib.mkForce false;
-    DeviceAllow         = [ "/dev/dri rw" ];
-    SupplementaryGroups = [ "video" "render" ];
-  };
-in
 {
-
   services.immich = {
     enable = true;
     host = "127.0.0.1";
     port = config.ports.immich;
     mediaLocation = "/srv/media/gallery";
+    accelerationDevices = [ "/dev/dri/renderD128" ];
     environment = {
       # Keep models loaded indefinitely
       MACHINE_LEARNING_MODEL_TTL = "-1";
