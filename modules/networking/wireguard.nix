@@ -32,8 +32,8 @@ in {
   config = lib.mkMerge [
 
     {
-      networking.wireguard.interfaces.wg0.listenPort = 1558;
-      networking.firewall.allowedUDPPorts = [ 1558 ];
+      networking.wireguard.interfaces.wg0.listenPort = config.ports.wireguard;
+      networking.firewall.allowedUDPPorts = [ config.ports.wireguard ];
     }
 
     # RELAY ONLY
@@ -61,6 +61,7 @@ in {
           chain forward {
             type filter hook forward priority filter; policy drop;
             ct state established,related accept
+            iifname "wg0" oifname "wg0" ip daddr ${dst} accept
             ${forwardRules}
           }
         '';
