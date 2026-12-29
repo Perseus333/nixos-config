@@ -47,7 +47,10 @@
       "github.com" = {
         hostname = "github.com";
         user = "git";
-        identityFile = "~/.ssh/id_yubikey_3755";
+        identityFile = [
+          "~/.ssh/id_yubikey_3755"
+          "~/.ssh/id_yubikey_4022"
+        ];
         identitiesOnly = true;
       };
       "venti-wg" = {
