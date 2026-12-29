@@ -10,17 +10,6 @@ keys:
   - &global_4022 age1cs5dkd4ped55nadh97t6e33qym7lxt43l3e40geelp44l4ljx5eqqkufws
 
 creation_rules:
-  - path_regex: secrets/non\.yaml$
-    key_groups:
-      - age:
-        - *venti_host
-        - *venti_3755
-        - *venti_4022
-        - *xiao_3755
-        - *xiao_4022
-        - *global_3755
-        - *global_4022
-
   - path_regex: secrets/services/[^/]+$
     key_groups:
       - age:
