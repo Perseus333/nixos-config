@@ -62,14 +62,14 @@ In no particular order:
 # NixOS Desktop Quests
 
 ## To Do
-
 - [ ] Replace sudo for run0
-- [ ] Audit security of derived age key implementation by 3rd party
-- [ ] Other points in ~/Documents/client-attack-vectors.md
+- [ ] Allocate storage from Fedora to NixOS 
 - [ ] Fix /boot/loader/random-seed visible to world
 - [ ] Make physical volume buttons work
- Replace sudo for run0
+
 ## Done
+- [x] Audit security of derived age key implementation by 3rd party
+- [x] Other points in ~/Documents/client-attack-vectors.md
 - [x] USB rubber duck guard - not worth
 - [x] Firmware update
 - [x] Firmware admin panel password

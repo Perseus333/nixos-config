@@ -11,12 +11,18 @@ from pathlib import Path
 CHARSET = "qpzry9x8gf2tvdw0s3jn54khce6mua7l"
 P = 2**255 - 19
 A24 = 121665
+STATE_VERSION = 2
+TOKENS = ("3755", "4022")
 KDF = {
     "type": "scrypt",
-    "n": 131072,
+    "n": 1048576,
     "r": 8,
     "p": 1,
 }
+MAXMEM = 2 * 1024 * 1024 * 1024 - 2
+MIN_PASSPHRASE_LEN = 8
+SCRIPT_DIR = Path(__file__).resolve().parent
+DEFAULT_STATE = SCRIPT_DIR.parent / "age-keys.json"
 
 
 def bech32_polymod(values):
@@ -107,9 +113,15 @@ def age_recipient(raw):
     return bech32_encode("age", convertbits(x25519_public(raw), 8, 5))
 
 
+def name_challenge(challenge, name, salt):
+    return hashlib.sha256(
+        b"ivy-age-challenge-v2:" + challenge + b":" + name.encode() + b":" + salt
+    ).digest()
+
+
 def derive_key(master, salt, name, password, kdf):
     key_salt = hashlib.sha256(
-        b"ivy-age-salt-v1:" + name.encode() + b":" + salt + b":" + master
+        b"ivy-age-salt-v2:" + name.encode() + b":" + salt + b":" + master
     ).digest()
     return hashlib.scrypt(
         password.encode(),
@@ -117,7 +129,7 @@ def derive_key(master, salt, name, password, kdf):
         n=kdf["n"],
         r=kdf["r"],
         p=kdf["p"],
-        maxmem=1024 * 1024 * 1024,
+        maxmem=MAXMEM,
         dklen=32,
     )
 
@@ -136,9 +148,15 @@ def run_ykman(device, *args, capture=True):
 
 
 def load_state(path):
-    if path.exists():
-        return json.loads(path.read_text())
-    return {"version": 1, "challenge": os.urandom(32).hex(), "keys": {}}
+    if not path.exists():
+        raise SystemExit(f"state file not found: {path}; refusing to create new parameters")
+    state = json.loads(path.read_text())
+    if state.get("version") != STATE_VERSION:
+        raise SystemExit(
+            f"unsupported state version {state.get('version')!r} in {path}; "
+            f"expected {STATE_VERSION}"
+        )
+    return state
 
 
 def save_state(path, state):
@@ -150,7 +168,7 @@ def save_state(path, state):
 
 def read_master(device, challenge):
     print("Touch the YubiKey when prompted.", file=sys.stderr)
-    result = run_ykman(device, "otp", "calculate", "2", challenge)
+    result = run_ykman(device, "otp", "calculate", "2", challenge.hex())
     value = result.stdout.strip().lower()
     if len(value) != 40 or any(c not in "0123456789abcdef" for c in value):
         raise SystemExit(f"unexpected ykman output: {value!r}")
@@ -158,41 +176,57 @@ def read_master(device, challenge):
 
 
 def cmd_configure(args):
+    info = run_ykman(args.device, "otp", "info")
+    lines = [line.strip() for line in info.stdout.splitlines()]
+    if "Slot 2: empty" not in lines:
+        raise SystemExit("slot 2 is not empty; refusing to overwrite it")
     run_ykman(
         args.device,
         "otp",
         "chalresp",
         "--touch",
         "--generate",
+        "--force",
         "2",
-        capture=False,
+        capture=True,
     )
+    print("Slot 2 configured as touch-required challenge-response.", file=sys.stderr)
+
+
+def read_passphrase(confirm):
+    password = getpass.getpass("Passphrase: ")
+    if len(password) <= MIN_PASSPHRASE_LEN:
+        raise SystemExit(f"passphrase must be longer than {MIN_PASSPHRASE_LEN} characters")
+    if confirm and password != getpass.getpass("Confirm passphrase: "):
+        raise SystemExit("passphrases do not match")
+    return password
 
 
 def cmd_derive(args):
     state = load_state(args.state)
     entry = state["keys"].get(args.name)
-    if entry is None:
-        entry = {
-            "salt": os.urandom(32).hex(),
-            "kdf": dict(KDF),
-            "recipients": {},
-        }
-        state["keys"][args.name] = entry
+    expected = entry["recipients"].get(args.token) if entry else None
+    registering = expected is None
+    if registering:
+        if not args.new:
+            raise SystemExit(
+                f"{args.name}/{args.token} is not registered; pass --new to register it"
+            )
+        if entry is None:
+            entry = {
+                "salt": os.urandom(32).hex(),
+                "kdf": dict(KDF),
+                "recipients": {},
+            }
+            state["keys"][args.name] = entry
 
-    expected = entry["recipients"].get(args.token)
-    if expected is None:
-        password = getpass.getpass("Passphrase: ")
-        if not password:
-            raise SystemExit("passphrase must not be empty")
-        if password != getpass.getpass("Confirm passphrase: "):
-            raise SystemExit("passphrases do not match")
-    else:
-        password = getpass.getpass("Passphrase: ")
-        if not password:
-            raise SystemExit("passphrase must not be empty")
-
-    master = read_master(args.device, state["challenge"])
+    password = read_passphrase(registering)
+    challenge = name_challenge(
+        bytes.fromhex(state["challenge"]),
+        args.name,
+        bytes.fromhex(entry["salt"]),
+    )
+    master = read_master(args.device, challenge)
     raw = derive_key(
         master,
         bytes.fromhex(entry["salt"]),
@@ -207,7 +241,7 @@ def cmd_derive(args):
             f"derived recipient {recipient} does not match registered {expected}; "
             "wrong password, YubiKey, or token label"
         )
-    if expected is None:
+    if registering:
         entry["recipients"][args.token] = recipient
         save_state(args.state, state)
 
@@ -232,7 +266,7 @@ def cmd_derive(args):
 def main():
     os.umask(0o077)
     parser = argparse.ArgumentParser()
-    parser.add_argument("--state", type=Path, default=Path("age-keys.json"))
+    parser.add_argument("--state", type=Path, default=DEFAULT_STATE)
     sub = parser.add_subparsers(dest="command", required=True)
 
     configure = sub.add_parser("configure")
@@ -240,8 +274,9 @@ def main():
     configure.set_defaults(func=cmd_configure)
 
     derive = sub.add_parser("derive")
-    derive.add_argument("--token", required=True)
+    derive.add_argument("--token", required=True, choices=TOKENS)
     derive.add_argument("--name", required=True)
+    derive.add_argument("--new", action="store_true")
     derive.add_argument("--device")
     derive.add_argument("--out")
     derive.set_defaults(func=cmd_derive)

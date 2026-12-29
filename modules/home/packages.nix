@@ -32,6 +32,7 @@
     unzip
     wget
     wl-clipboard
+    yubikey-manager
 
     # Dev packages
     nodejs

@@ -1,65 +1,55 @@
 keys:
-  - &venti_host age1th4lefmxp33f4vvewghpqmdfj7j6s5dcpzjfx3uspgxz0adt8yxq4gp8en
-  - &venti_3755 age1yfujzkjuxmfpf3gwf47x6p7p95cw7clnnrrl3qn6p69y2cm4pv0qpf0jdd
-  - &venti_4022 age1frnlc3sk6nfhmv8ax2ma67mrevkqd2l0q4yman2qu8824lpycguskq0jh6
-  - &xiao_3755 age1edra8am267r5cwr9gvqymys8mehzdq7v0cyluexkvqft9sf59fas6sa0yw
-  - &xiao_4022 age1vw9wgrkpkfuwzkzrhn8ccummfhan6mrn56zd787lfwl32rg3dpvsrcuhfq
-  - &kazuha_3755 age1dhduyd5lpl9lxlvdglrp9psryemxtyxrc06ukjc52lj8d58apfhqmtnys5
-  - &kazuha_4022 age1p5he975z5du7875fet0220jyhhz52zyjcha3zkz7cll53kpct4lqnrka64
-  - &global_3755 age1nchxwfr8k5ae6cz3psmgh7c8s4uw6mpyj4ytxh5efpxdfaufjapsvuzw9c
-  - &global_4022 age1cs5dkd4ped55nadh97t6e33qym7lxt43l3e40geelp44l4ljx5eqqkufws
+  - &kazuha_3755_v2 age1ptaxpkzfuxmaxt32wvqtpck3c6usjguf00n4egcz9fwxssmxaydqv3rcag
+  - &kazuha_4022_v2 age1l53u48w5xvyxp7w3chwqw35plfra6wr08pmpdqenqyvtn7zazcssagstdc
+  - &venti_3755_v2 age1u7d2ydxgyf0ed0s7ygvmray76jqwa6j0urwk2yfwz3jfzxnstemqzqekc2
+  - &venti_4022_v2 age1nvpzh89kvw4fxlzwmr923mte5pya2800xr6h22mdwfvy8efydfnsjznf0v
+  - &xiao_3755_v2 age1zg93yn2sjwydwyt2ncekd9ldp2cjqx53q0r54ev9ng2glp0jgdqsxz4vhn
+  - &xiao_4022_v2 age1lln5253wjvv4uqfmx8utl0wr79jsnkk887hs97engtgadmdp9v8ssgyxh8
+  - &global_3755_v2 age12mny4jwy909u0s7nea0u3cxjvwzm9je049mrfuje9zsz6xu2xyeqqe250h
+  - &global_4022_v2 age1z62es49a2s8kutv5uupl8j4dr9l8dqptlszs2prgedwq2tjw7c7sdwaxj0
 
 creation_rules:
   - path_regex: secrets/services/[^/]+$
     key_groups:
       - age:
-        - *venti_host
-        - *venti_3755
-        - *venti_4022
-        - *global_3755
-        - *global_4022
-
+        - *venti_3755_v2
+        - *venti_4022_v2
+        - *global_3755_v2
+        - *global_4022_v2
   - path_regex: secrets/hosts/kazuha\.yaml$
     key_groups:
       - age:
-        - *kazuha_3755
-        - *kazuha_4022
-        - *global_3755
-        - *global_4022
-
+        - *kazuha_3755_v2
+        - *kazuha_4022_v2
+        - *global_3755_v2
+        - *global_4022_v2
   - path_regex: secrets/hosts/venti\.yaml$
     key_groups:
       - age:
-        - *venti_host
-        - *venti_3755
-        - *venti_4022
-        - *global_3755
-        - *global_4022
-
+        - *venti_3755_v2
+        - *venti_4022_v2
+        - *global_3755_v2
+        - *global_4022_v2
   - path_regex: secrets/hosts/xiao\.yaml$
     key_groups:
       - age:
-        - *xiao_3755
-        - *xiao_4022
-        - *global_3755
-        - *global_4022
-
+        - *xiao_3755_v2
+        - *xiao_4022_v2
+        - *global_3755_v2
+        - *global_4022_v2
   - path_regex: secrets/shared/xiao-venti.yaml
     key_groups:
       - age:
-          - *venti_host
-          - *venti_3755
-          - *venti_4022
-          - *xiao_3755
-          - *xiao_4022
-          - *global_3755
-          - *global_4022
-
+        - *venti_3755_v2
+        - *venti_4022_v2
+        - *xiao_3755_v2
+        - *xiao_4022_v2
+        - *global_3755_v2
+        - *global_4022_v2
   - path_regex: secrets/shared/wifi-pwds.yaml
     key_groups:
       - age:
-          - *venti_host
-          - *venti_3755
-          - *venti_4022
-          - *global_3755
-          - *global_4022
+        - *venti_3755_v2
+        - *venti_4022_v2
+        - *global_3755_v2
+        - *global_4022_v2

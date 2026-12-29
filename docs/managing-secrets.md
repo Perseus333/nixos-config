@@ -1,46 +1,22 @@
 # Managing Secrets
 
 You should never include secrets in plain text in the repository, EVER. This configuration uses sops-nix to allow for encrypting secrets inside the config.
-The secrets are accessible with AGE keys which in turn are derived from SSH keys. Care should be taken to not allow regular user SSH keys (eg. ~/.ssh/) keys from unlocking secrets, particularly those keys from the servers. As such, SSH host keys based on ed25519 are used. 
+
+The secrets are encrypted with age keys derived from YubiKeys, a passphrase, and the public parameters in `age-keys.json`. See `docs/derived-age-keys.md` for the derivation scheme, key handling, and migration procedure.
+
+Do not use SSH keys for SOPS. The old SSH-host-key-derived scheme is retired.
 
 ## Managing keys
 
-The private and public AGE keys are derived and stored with the following script which already places the keys in their correct location and with appropriate settings. The key is ESSENTIAL for unlocking the machine and losing or damaging it may prevent you from regaining access to your server (talking from experience), as such, extra care has been put to prevent modifications.
+The private and public age keys are derived and stored with `scripts/derive-age-key.py`. Keep the derived key files backed up offline in `~/Documents/keychain` (root-only, mode `0600`). The runtime key is essential for unlocking a host; losing it may prevent regaining access, so take care when changing or deleting it.
 
-```bash
-#!/usr/bin/env bash
-set -euo pipefail
+On kazuha the runtime key is `/var/lib/sops-nix/key.txt` (`0400 root:root`, directory `0700 root:root`). Venti uses `/persist/var/lib/sops-nix/key.txt`; xiao uses `/var/lib/sops-nix/key.txt`. Keep a universal `global` emergency key outside the hosts.
 
-mkdir -p /var/lib/sops-nix
-
-nix run nixpkgs#ssh-to-age -- -i /etc/ssh/ssh_host_ed25519_key.pub | {
-  read -r PUBKEY
-  PRIVKEY=$(sudo nix run nixpkgs#ssh-to-age -- -private-key -i /etc/ssh/ssh_host_ed25519_key)
-
-  cat <<EOF | sudo tee /var/lib/sops-nix/key.txt > /dev/null
-# created: $(date -u +%Y-%m-%dT%H:%M:%SZ)
-# from: /etc/ssh/ssh_hosts_ed25519_key
-# public key: ${PUBKEY}
-${PRIVKEY}
-EOF
-}
-
-sudo chown root:root /var/lib/sops-nix
-sudo chmod 400 /var/lib/sops-nix/key.txt
-sudo chattr +i /var/lib/sops-nix/key.txt
-```
-
-IF you need to make modifications to this key, particularly for key rotation, you should first disable the immutable attribute from the file and then modify it with root:
-
-```sh
-sudo chattr -i /var/lib/sops-nix/key.txt
-```
-
-It is highly recommended to keep a universal, well-protected key, outside of the mentioned hosts, for emergency reasons. Preferably the key should be derived from a hardware key to prevent theft and, if possible, split with Shamir's secret sharing algorithm accross multiple hosts with at least one airgapped.
+It is highly recommended to keep the `global` key backed up offline, split with Shamir's secret sharing if possible, and never installed on a host. Prefer deriving keys from hardware keys to prevent theft.
 
 ## Creating new secrets
 
-When creating new secrets place them according to the established structure, and apply the least priviledge principle, meaning that if a host doesn't need access to a secret, then it shouldn't get it. 
+When creating new secrets place them according to the established structure, and apply the least privilege principle, meaning that if a host doesn't need access to a secret, then it shouldn't get it.
 
 ```
 secrets/
@@ -50,53 +26,51 @@ secrets/
 └── shared
 ```
 
-Secrets which are host-specific, particularly it's private keys, should be placed in the appropriate `secrets/hosts/HOST.yaml`. That file should only be accessible with the ssh host key of that host.
+Secrets which are host-specific, particularly their private keys, should be placed in the appropriate `secrets/hosts/HOST.yaml`. That file should only be accessible with the age keys for that host plus the global keys.
 
-If a user has specific secrets, such as it's password hash, then it should be placed in `secrets/users/USER.yaml`. In this case, provided that the user is distributed accross several machines should list all ssh host keys necessary.
+If a user has specific secrets, such as their password hash, then it should be placed in `secrets/users/USER.yaml`. In this case, provided that the user is distributed across several machines, list all age keys necessary.
 
-Any secrets pertaining to a single service should be inside services in `secrets/services/SERVICE.yaml`. Some services may require `.env` files, just remember to specify that with the `format` option. Access should be managed for the entire `secrets/services/` directory under the host keys of hosts with the `server` role.
+Any secrets pertaining to a single service should be inside services in `secrets/services/SERVICE.yaml`. Some services may require `.env` files, just remember to specify that with the `format` option. Access should be managed for the entire `secrets/services/` directory under the age keys of hosts with the `server` role.
 
-If a secret needs to be shared accross multiple hosts, or users, then that file should be placed under `secrets/shared` and the necessary host keys should be specified.
+If a secret needs to be shared across multiple hosts, or users, then that file should be placed under `secrets/shared` and the necessary age keys should be specified.
+
+Add the recipients to the matching `creation_rules` in `.sops.yaml`.
 
 ## Updating keys
 
-If you wish to update the keys, you can do so with the following command. This assumes that the key that you're updating is not the one being used to re-encrypt the files.
+To re-wrap existing files with the recipients currently in `.sops.yaml`:
 
 ```sh
-find secrets/ -type f \( -name "*.yaml" -o -name "*.yml" -o -name "*.json" -o -name "*.env" \) -exec sudo sops updatekeys -y {} \;
+find secrets/ -type f \( -name "*.yaml" -o -name "*.yml" -o -name "*.json" -o -name "*.env" \) -exec sops updatekeys -y {} \;
 ```
 
-If a key is not accessible with your current host key, you may specify it:
+If a key is not accessible with the default key, specify it explicitly:
 
 ```sh
-SOPS_AGE_KEY_FILE=<(sudo cat /OTHER/HOST/KEY.txt) sops updatekeys SECRETS_FILE.yaml
+SOPS_AGE_KEY_FILE=<path-to-age-key.txt> sops updatekeys -y SECRETS_FILE.yaml
 ```
 
-
-If you're trying to replace your own host key, then you'll need to run it with the general key with:
+If you're trying to replace a host key, run the command with the `global` key:
 
 ```sh
-SOPS_AGE_KEY_FILE=<(sudo cat /GENERAL/KEY/LOCATION.txt) find secrets/ -type f \( -name "*.yaml" -o -name "*.yml" -o -name "*.json" -o -name "*.env" \) -exec sops updatekeys -y {} \;
+SOPS_AGE_KEY_FILE=<global-key.txt> find secrets/ -type f \( -name "*.yaml" -o -name "*.yml" -o -name "*.json" -o -name "*.env" \) -exec sops updatekeys -y {} \;
 ```
+
+After changing recipients, verify the new key decrypts and the old key is refused. If an old key may have been exposed, also run `sops rotate -i` to replace the data keys, then rotate the actual secret values.
 
 ## Checking keys
 
-Remembering what age key corresponds to what ssh key is very hard, as such, you can verify what's the public key of your private age key, or your SSH keys with the following commands:
-
-From a private AGE key:
+To print the public recipient of a private age key:
 
 ```sh
 age-keygen -y /PATH/PRIVATE/AGE/KEY.txt
 ```
 
-From a public SSH key:
+The derive script also verifies a derived key against the recipient registered in `age-keys.json`:
 
 ```sh
-ssh-to-age -i /PATH/PUBLIC/SSH/KEY
-```
-
-From a private SSH key:
-
-```sh
-ssh-keygen -y -f /PATH/PRIVATE/SSH/KEY | ssh-to-age
+keyfile="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/kazuha-age-key.txt"
+nix shell nixpkgs#yubikey-manager -c \
+  python3 scripts/derive-age-key.py derive --token 3755 --name kazuha --out "$keyfile"
+rm -f "$keyfile"
 ```

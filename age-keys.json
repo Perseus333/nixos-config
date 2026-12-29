@@ -1,57 +1,57 @@
 {
-  "version": 1,
+  "version": 2,
   "challenge": "b4b08bddab733a3d778fff6bd3e0778869229775c8c5fc9412a154963998559d",
   "keys": {
     "kazuha": {
       "salt": "232f69b25f7fb87a8cb699f78b22feb5b9423d51c5b8a87be91917631a42090d",
       "kdf": {
         "type": "scrypt",
-        "n": 131072,
+        "n": 1048576,
         "r": 8,
         "p": 1
       },
       "recipients": {
-        "3755": "age1dhduyd5lpl9lxlvdglrp9psryemxtyxrc06ukjc52lj8d58apfhqmtnys5",
-        "4022": "age1p5he975z5du7875fet0220jyhhz52zyjcha3zkz7cll53kpct4lqnrka64"
+        "3755": "age1ptaxpkzfuxmaxt32wvqtpck3c6usjguf00n4egcz9fwxssmxaydqv3rcag",
+        "4022": "age1l53u48w5xvyxp7w3chwqw35plfra6wr08pmpdqenqyvtn7zazcssagstdc"
       }
     },
     "venti": {
       "salt": "7958e23002cd9bc9e3bbaf3268277b00aeaa647fe892329d3e1ab7e9569be57d",
       "kdf": {
         "type": "scrypt",
-        "n": 131072,
+        "n": 1048576,
         "r": 8,
         "p": 1
       },
       "recipients": {
-        "3755": "age1yfujzkjuxmfpf3gwf47x6p7p95cw7clnnrrl3qn6p69y2cm4pv0qpf0jdd",
-        "4022": "age1frnlc3sk6nfhmv8ax2ma67mrevkqd2l0q4yman2qu8824lpycguskq0jh6"
+        "3755": "age1u7d2ydxgyf0ed0s7ygvmray76jqwa6j0urwk2yfwz3jfzxnstemqzqekc2",
+        "4022": "age1nvpzh89kvw4fxlzwmr923mte5pya2800xr6h22mdwfvy8efydfnsjznf0v"
       }
     },
     "xiao": {
       "salt": "a1374b063719117d7ea47373e2bab716d774809b8818fffe67d230f2377b205e",
       "kdf": {
         "type": "scrypt",
-        "n": 131072,
+        "n": 1048576,
         "r": 8,
         "p": 1
       },
       "recipients": {
-        "3755": "age1edra8am267r5cwr9gvqymys8mehzdq7v0cyluexkvqft9sf59fas6sa0yw",
-        "4022": "age1vw9wgrkpkfuwzkzrhn8ccummfhan6mrn56zd787lfwl32rg3dpvsrcuhfq"
+        "3755": "age1zg93yn2sjwydwyt2ncekd9ldp2cjqx53q0r54ev9ng2glp0jgdqsxz4vhn",
+        "4022": "age1lln5253wjvv4uqfmx8utl0wr79jsnkk887hs97engtgadmdp9v8ssgyxh8"
       }
     },
     "global": {
       "salt": "b2136b3429bbd1bf632388f589eb46118fd7aa4fb3da3ff32813a48d658a5672",
       "kdf": {
         "type": "scrypt",
-        "n": 131072,
+        "n": 1048576,
         "r": 8,
         "p": 1
       },
       "recipients": {
-        "4022": "age1cs5dkd4ped55nadh97t6e33qym7lxt43l3e40geelp44l4ljx5eqqkufws",
-        "3755": "age1nchxwfr8k5ae6cz3psmgh7c8s4uw6mpyj4ytxh5efpxdfaufjapsvuzw9c"
+        "3755": "age12mny4jwy909u0s7nea0u3cxjvwzm9je049mrfuje9zsz6xu2xyeqqe250h",
+        "4022": "age1z62es49a2s8kutv5uupl8j4dr9l8dqptlszs2prgedwq2tjw7c7sdwaxj0"
       }
     }
   }
