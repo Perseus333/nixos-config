@@ -6,6 +6,17 @@ in
   sops.secrets.wg-kazuha-private-key.sopsFile = file;
   sops.secrets.wg-kazuha-xiao-psk.sopsFile = file;
 
+  networking.resolvconf = {
+    extraConfig = ''
+      key_order='lo lo[0-9]* wg-int'
+      inclusive_keys=wg-int
+    '';
+    extraOptions = [
+      "timeout:1"
+      "attempts:1"
+    ];
+  };
+
   networking.wg-quick.interfaces.wg-int = {
     autostart = true;
     address = [ "10.8.0.2/32" ];

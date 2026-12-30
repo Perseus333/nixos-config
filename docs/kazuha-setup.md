@@ -239,6 +239,8 @@ Prerequisites in `secrets/hosts/kazuha.yaml`:
 - `wg-kazuha-private-key`: the private key whose public key is `DG7QHUUJVB2WHKYkWJ7XRBaC4D4hubtJ2PBiq/y5slw=` in `hosts/xiao/wireguard.nix`.
 - `wg-kazuha-xiao-psk`: the same pre-shared key as `wg-kazuha-xiao-psk` in `secrets/hosts/xiao.yaml`.
 
+DNS prefers Venti (`10.8.0.1`) while `wg-int` is up and falls back to the DHCP DNS servers after a 1-second timeout, so losing Venti does not break DNS.
+
 Apply with `switch-nixos`, then check `wg show wg-int` and `ssh xiao-wg`.
 
 ## Cleanup and UEFI
