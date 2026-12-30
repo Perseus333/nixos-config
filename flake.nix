@@ -131,6 +131,13 @@
         };
         testScript = builtins.readFile ./hosts/venti-vm/test.py;
       };
+
+      fleetNetTest = nixpkgs.legacyPackages.${system}.testers.runNixOSTest {
+        name = "fleet-net";
+        node.pkgsReadOnly = false;
+        nodes = import ./hosts/fleet-net-test/nodes.nix;
+        testScript = builtins.readFile ./hosts/fleet-net-test/test.py;
+      };
     in
     {
       nixosConfigurations = {
@@ -201,6 +208,7 @@
           ivy-docs = docs.config.system.build.ivy-docs;
           venti-vm = ventiVm.config.system.build.vm;
           venti-hardening-test = ventiHardeningTest;
+          fleet-net-test = fleetNetTest;
         };
     };
 }
