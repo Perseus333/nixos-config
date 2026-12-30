@@ -31,13 +31,11 @@ in {
 
   config = lib.mkMerge [
 
-    {
-      networking.wireguard.interfaces.wg0.listenPort = config.ports.wireguard;
-      networking.firewall.allowedUDPPorts = [ config.ports.wireguard ];
-    }
-
     # RELAY ONLY
     (lib.mkIf roles.relay.enable {
+
+      networking.wireguard.interfaces.wg0.listenPort = config.ports.wireguard;
+      networking.firewall.allowedUDPPorts = [ config.ports.wireguard ];
 
       # Required for the relay to forward packets between interfaces
       boot.kernel.sysctl."net.ipv4.ip_forward" = 1;

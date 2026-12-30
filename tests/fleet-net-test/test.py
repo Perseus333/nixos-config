@@ -169,6 +169,28 @@ check(
     lambda: client.fail("nc -z -w 3 10.8.0.1 9999"),
 )
 
+check(
+    "xiao listens on wireguard port",
+    lambda: xiao.wait_until_succeeds(
+        "ss -H -lun | grep -q ':1558 '", timeout=timedelta(seconds=30)
+    ),
+)
+
+check(
+    "venti does not listen on wireguard port",
+    lambda: venti.fail("ss -H -lun | grep -q ':1558 '"),
+)
+
+check(
+    "xiao firewall opens wireguard port",
+    lambda: xiao.succeed("nft list ruleset | grep -q 1558"),
+)
+
+check(
+    "venti firewall closes wireguard port",
+    lambda: venti.fail("nft list ruleset | grep -q 1558"),
+)
+
 
 def diagnostics():
     commands = [
