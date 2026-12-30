@@ -16,6 +16,7 @@ in
     ../../modules/networking/caddy.nix
     ../../modules/networking/port-map.nix
     ../../modules/networking/unbound.nix
+    ../../modules/networking/wireless.nix
     ../../modules/services
     ../../hosts/venti/hardening-assignments.nix
   ];
@@ -88,7 +89,46 @@ in
     default = { };
   };
 
+  options.sops.placeholder = lib.mkOption {
+    type = lib.types.attrsOf lib.types.str;
+    default = { };
+  };
+
+  options.sops.templates = lib.mkOption {
+    type = lib.types.attrsOf (lib.types.submodule ({ config, ... }: {
+      options = {
+        name = lib.mkOption {
+          type = lib.types.str;
+          default = config._module.args.name;
+        };
+        content = lib.mkOption {
+          type = lib.types.str;
+          default = "";
+        };
+        path = lib.mkOption {
+          type = lib.types.str;
+          default = "/run/secrets/rendered/${config.name}";
+        };
+        restartUnits = lib.mkOption {
+          type = lib.types.listOf lib.types.str;
+          default = [ ];
+        };
+        reloadUnits = lib.mkOption {
+          type = lib.types.listOf lib.types.str;
+          default = [ ];
+        };
+      };
+    }));
+    default = { };
+  };
+
   config = {
+    sops.placeholder = lib.genAttrs [
+      "wifi-ssid-1" "wifi-psk-1"
+      "wifi-ssid-2" "wifi-psk-2"
+      "wifi-ssid-3" "wifi-psk-3"
+    ] (_: "test");
+
     nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
     nixpkgs.config.allowUnfree = true;
     networking.hostName = "venti-vm";

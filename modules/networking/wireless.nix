@@ -44,7 +44,6 @@ in
       };
     };
     useDHCP = true;
-    nameservers = [ "10.8.0.1" ];
   };
 
   # TODO: set the interface as an option

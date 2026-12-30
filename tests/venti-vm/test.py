@@ -119,6 +119,14 @@ if "DISABLE_SSH = true" not in forgejo_config:
     failures.append("forgejo SSH is not disabled")
     failed_units.add("forgejo.service")
 
+nameservers = [
+    line.split()[1]
+    for line in machine.succeed("cat /etc/resolv.conf").splitlines()
+    if line.startswith("nameserver ")
+]
+if "127.0.0.1" not in nameservers or "10.8.0.1" in nameservers:
+    failures.append(f"venti nameservers are wrong: {nameservers!r}")
+
 if failures:
     details = "\n".join(diagnostics(unit) for unit in sorted(failed_units))
     raise Exception(
