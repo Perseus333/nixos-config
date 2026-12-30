@@ -13,7 +13,7 @@ in
     enable = true;
     settings = {
 
-      server.port = config.ports.glance;
+      server.port = config.ivy.ports.glance;
       theme = {
         background-color = "206 13.5 20.4";
         primary-color = "41 31.8 74.7";

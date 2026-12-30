@@ -1,7 +1,7 @@
 { lib, ... }:
 
 {
-  options.ports = lib.mkOption {
+  options.ivy.ports = lib.mkOption {
     type = lib.types.attrsOf lib.types.port;
     default = {};
     description = ''
@@ -9,7 +9,7 @@
     '';
   };
 
-  config.ports = {
+  config.ivy.ports = {
     # Core Infrastructure
     ssh           = 4684;
     wireguard     = 1558;

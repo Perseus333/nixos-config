@@ -30,7 +30,7 @@
     script = "backrest";
     path = [ pkgs.backrest pkgs.restic pkgs.rclone ];
     environment = {
-      BACKREST_PORT = "127.0.0.1:${toString config.ports.backrest}";
+      BACKREST_PORT = "127.0.0.1:${toString config.ivy.ports.backrest}";
       BACKREST_DATA = "/var/lib/backrest";
     };
     serviceConfig = {

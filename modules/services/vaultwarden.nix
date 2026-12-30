@@ -14,7 +14,7 @@
         DOMAIN = "https://vault.perseuslynx.dev";
         SIGNUPS_ALLOWED = false;
         ROCKET_ADDRESS = "127.0.0.1";
-        ROCKET_PORT = config.ports.vaultwarden;
+        ROCKET_PORT = config.ivy.ports.vaultwarden;
     };
   };
 }

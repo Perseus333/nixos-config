@@ -3,7 +3,7 @@
 {
   services.openssh = {
     enable = true;
-    ports = [ config.ports.ssh ];
+    ports = [ config.ivy.ports.ssh ];
     openFirewall = false;
     settings = {
       PermitRootLogin = "no";

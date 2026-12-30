@@ -76,7 +76,7 @@ To set the port, create an entry in `modules/networking/port-map.nix` and there 
 { lib, ... }:
 {
   # ...
-  config.ports = {
+  config.ivy.ports = {
     # ...
     SERVICE_NAME = PORT_NUMBER;
     # ...
@@ -93,7 +93,7 @@ You'll want to specify that port in the service config file. For most services, 
 {
   services.SERVICE_NAME = {
     enable = true;
-    port = config.ports.SERVICE_NAME;
+    port = config.ivy.ports.SERVICE_NAME;
     # ...
   };
 }
@@ -107,7 +107,7 @@ You don't want to be specifying port numbers in your browser, so instead you'll 
 { config, ... }:
 
 let
-  ports = config.ports;
+  ports = config.ivy.ports;
 in {
   caddy = {
     services = {
@@ -142,7 +142,7 @@ If the service needs other ports than 443 or should be accessed from the LAN or 
 {config, ... }:
 
 let
-  ports = config.ports;
+  ports = config.ivy.ports;
 in {
   config.ivy.firewall-zones.zones = {
 

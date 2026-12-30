@@ -24,7 +24,7 @@
 
   ivy.firewall-zones.relay.externalInterface = "eth1";
   ivy.firewall-zones.zones.publicPorts = [
-    { port = 8443; proto = "tcp"; targetPort = config.ports.https; }
+    { port = 8443; proto = "tcp"; targetPort = config.ivy.ports.https; }
   ];
 
   networking.wireguard.interfaces.wg0 = {

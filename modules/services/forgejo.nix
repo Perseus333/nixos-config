@@ -10,7 +10,7 @@
         DOMAIN = "git.perseuslynx.dev";
         ROOT_URL = "https://git.perseuslynx.dev/"; 
         HTTP_ADDR = "127.0.0.1";
-        HTTP_PORT = config.ports.forgejo;
+        HTTP_PORT = config.ivy.ports.forgejo;
         DISABLE_SSH = true;
       };
       DEFAULT.APP_NAME = "Hefesto";

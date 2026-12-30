@@ -18,7 +18,7 @@ in
         publicKey = "wCP4CrBEY/3DUj1z8oR+eduX4QpEgP9BvTna2aoOcHs=";
         presharedKeyFile = config.sops.secrets.wg-kazuha-venti-psk.path;
         allowedIPs = [ "10.8.0.0/24" ];
-        endpoint = "87.106.83.12:${toString config.ports.wireguard}";
+        endpoint = "87.106.83.12:${toString config.ivy.ports.wireguard}";
         persistentKeepalive = 25;
       }
     ];

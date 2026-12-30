@@ -15,7 +15,7 @@
 
     uwsgiConfig = {
       socket = "/run/searx/searx.sock";
-      http = "127.0.0.1:${toString config.ports.searxng}";
+      http = "127.0.0.1:${toString config.ivy.ports.searxng}";
       chmod-socket = "660";
     };
 
@@ -60,7 +60,7 @@
       # Server configuration
       server = {
         base_url = "https://search.perseuslynx.dev";
-        port = config.ports.searxng;
+        port = config.ivy.ports.searxng;
         bind_address = "127.0.0.1";
         secret_key = "$SEARX_SECRET";
         limiter = false;

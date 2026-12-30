@@ -236,6 +236,22 @@ attribute set of list of (one of “lowPortBinding”, “needsInternet”, “n
 *Declared by:*
  - modules/base/hardening-profiles\.nix
 
+## ivy\.ports
+
+Unified dictionary mapping service names to their port numbers, eliminating magic numbers\.
+
+*Type:*
+attribute set of 16 bit unsigned integer; between 0 and 65535 (both inclusive)
+
+*Default:*
+
+```nix
+{ }
+```
+
+*Declared by:*
+ - modules/networking/port-map\.nix
+
 ## ivy\.roles\.client\.enable
 
 Whether to enable personal workstation role\.

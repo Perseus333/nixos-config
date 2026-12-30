@@ -113,7 +113,7 @@ in {
     (lib.mkIf roles.relay.enable {
       networking.firewall = {
         # Only SSH needs to be open on wg0 since the other ports are forwarded
-        interfaces.wg0.allowedTCPPorts = [ config.ports.ssh ];
+        interfaces.wg0.allowedTCPPorts = [ config.ivy.ports.ssh ];
       };
     })
   ];

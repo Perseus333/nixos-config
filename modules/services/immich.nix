@@ -4,7 +4,7 @@
   services.immich = {
     enable = true;
     host = "127.0.0.1";
-    port = config.ports.immich;
+    port = config.ivy.ports.immich;
     mediaLocation = "/srv/media/gallery";
     accelerationDevices = [ "/dev/dri/renderD128" ];
     environment = {

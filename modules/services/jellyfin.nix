@@ -3,8 +3,8 @@
 {
   assertions = [
     {
-      assertion = config.ports.jellyfin == 8096;
-      message = "Jellyfin's implicit HTTP port is 8096; keep config.ports.jellyfin in sync.";
+      assertion = config.ivy.ports.jellyfin == 8096;
+      message = "Jellyfin's implicit HTTP port is 8096; keep config.ivy.ports.jellyfin in sync.";
     }
   ];
 

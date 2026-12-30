@@ -6,7 +6,7 @@
     settings = {
       httpd = {
         bindings = [{
-          port = config.ports.sftpgo-web;
+          port = config.ivy.ports.sftpgo-web;
           address = "127.0.0.1";
           enable_web_admin = true;
           enable_web_client = true;
@@ -14,12 +14,12 @@
       };
 
       sftpd.bindings = [{
-        port = config.ports.sftpgo-sftp;
+        port = config.ivy.ports.sftpgo-sftp;
         address = "10.8.0.1";
       }];
 
       webdavd.bindings = [{
-        port = config.ports.sftpgo-webdav;
+        port = config.ivy.ports.sftpgo-webdav;
         address = "10.8.0.1";
       }];
 

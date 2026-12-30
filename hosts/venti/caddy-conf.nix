@@ -1,7 +1,7 @@
 { config, ... }:
 
 let
-  ports = config.ports;
+  ports = config.ivy.ports;
 in {
   caddy = {
     services = {

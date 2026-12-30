@@ -60,7 +60,7 @@
           "~/.ssh/id_yubikey_3755"
           "~/.ssh/id_yubikey_4022"
         ];
-        port = osConfig.ports.ssh;
+        port = osConfig.ivy.ports.ssh;
       };
       "xiao-wg" = {
         hostname = "10.8.0.5";
@@ -69,7 +69,7 @@
           "~/.ssh/id_yubikey_3755"
           "~/.ssh/id_yubikey_4022"
         ];
-        port = osConfig.ports.ssh;
+        port = osConfig.ivy.ports.ssh;
       };
     };
   };

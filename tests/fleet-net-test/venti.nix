@@ -46,14 +46,14 @@
   };
 
   caddy.services = {
-    "home" = config.ports.glance;
+    "home" = config.ivy.ports.glance;
   };
 
   services.caddy.virtualHosts."home.perseuslynx.dev" = {
     useACMEHost = lib.mkForce null;
     extraConfig = lib.mkForce ''
       tls internal
-      reverse_proxy ${config.caddy.proxyTarget}:${toString config.ports.glance}
+      reverse_proxy ${config.caddy.proxyTarget}:${toString config.ivy.ports.glance}
     '';
   };
 
@@ -64,7 +64,7 @@
       printf 'fleet-net-ok\n' > /tmp/fleet-backend/index.html
     '';
     serviceConfig = {
-      ExecStart = "${pkgs.python3}/bin/python3 -m http.server ${toString config.ports.glance} --bind 127.0.0.1 --directory /tmp/fleet-backend";
+      ExecStart = "${pkgs.python3}/bin/python3 -m http.server ${toString config.ivy.ports.glance} --bind 127.0.0.1 --directory /tmp/fleet-backend";
       Restart = "always";
     };
   };
