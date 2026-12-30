@@ -95,6 +95,25 @@ if kavita_settings.get("TokenKey") != "test":
     )
     failed_units.add("kavita.service")
 
+for service, port in [("aint", 4137), ("kavita", 5000), ("vikunja", 6593)]:
+    try:
+        machine.wait_until_succeeds(
+            f"ss -H -tln | grep -q ':{port} '", timeout=timedelta(seconds=60)
+        )
+    except Exception as error:
+        failures.append(f"{service} not listening on {port}: {error}")
+        failed_units.add(f"{service}.service")
+        continue
+    listen_output = machine.succeed("ss -H -tln")
+    addresses = [
+        line.split()[3]
+        for line in listen_output.splitlines()
+        if len(line.split()) > 3 and line.split()[3].endswith(f":{port}")
+    ]
+    if addresses != [f"127.0.0.1:{port}"]:
+        failures.append(f"{service} not loopback-only: {addresses!r}")
+        failed_units.add(f"{service}.service")
+
 if failures:
     details = "\n".join(diagnostics(unit) for unit in sorted(failed_units))
     raise Exception(

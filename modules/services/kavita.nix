@@ -10,6 +10,7 @@
     enable = true;
     credentials."kavita-token" = config.sops.secrets."kavita-token".path;
     settings = {
+      IpAddresses = "127.0.0.1";
       Port = config.ports.kavita;
       TokenKey = "@kavita-token@";
     };
