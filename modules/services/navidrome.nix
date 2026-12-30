@@ -5,6 +5,7 @@
     enable = true;
     settings = {
       MusicFolder = "/srv/media/harmonics";
+      Port = config.ports.navidrome;
     };
   };
 

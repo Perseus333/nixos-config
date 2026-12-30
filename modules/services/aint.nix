@@ -7,6 +7,9 @@ let
   '';
 in
 {
-  services.aint.enable = true;
+  services.aint = {
+    enable = true;
+    port = config.ports.aint;
+  };
   systemd.services.aint.serviceConfig.ExecStart = lib.mkForce "${pkgs.python3}/bin/python3 ${aintServer}";
 }

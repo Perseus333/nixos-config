@@ -95,7 +95,7 @@ if kavita_settings.get("TokenKey") != "test":
     )
     failed_units.add("kavita.service")
 
-for service, port in [("aint", 4137), ("kavita", 5000), ("vikunja", 6593)]:
+for service, port in [("aint", 4137), ("kavita", 5000), ("navidrome", 4533), ("radicale", 5232), ("vikunja", 6593)]:
     try:
         machine.wait_until_succeeds(
             f"ss -H -tln | grep -q ':{port} '", timeout=timedelta(seconds=60)
@@ -113,6 +113,14 @@ for service, port in [("aint", 4137), ("kavita", 5000), ("vikunja", 6593)]:
     if addresses != [f"127.0.0.1:{port}"]:
         failures.append(f"{service} not loopback-only: {addresses!r}")
         failed_units.add(f"{service}.service")
+
+try:
+    machine.wait_until_succeeds(
+        "ss -H -tln | grep -q ':8096 '", timeout=timedelta(seconds=60)
+    )
+except Exception as error:
+    failures.append(f"jellyfin not listening on 8096: {error}")
+    failed_units.add("jellyfin.service")
 
 forgejo_config = machine.succeed("cat /var/lib/forgejo/custom/conf/app.ini")
 if "DISABLE_SSH = true" not in forgejo_config:

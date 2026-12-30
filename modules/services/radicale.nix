@@ -14,6 +14,7 @@
         htpasswd_filename = config.sops.secrets."radicale-creds".path;
         htpasswd_encryption = "bcrypt";
       };
+      server.hosts = [ "127.0.0.1:${toString config.ports.radicale}" ];
       storage = {
         type = "multifilesystem";
         filesystem_folder = "/var/lib/radicale";
