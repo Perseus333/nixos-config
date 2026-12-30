@@ -114,6 +114,11 @@ for service, port in [("aint", 4137), ("kavita", 5000), ("vikunja", 6593)]:
         failures.append(f"{service} not loopback-only: {addresses!r}")
         failed_units.add(f"{service}.service")
 
+forgejo_config = machine.succeed("cat /var/lib/forgejo/custom/conf/app.ini")
+if "DISABLE_SSH = true" not in forgejo_config:
+    failures.append("forgejo SSH is not disabled")
+    failed_units.add("forgejo.service")
+
 if failures:
     details = "\n".join(diagnostics(unit) for unit in sorted(failed_units))
     raise Exception(
