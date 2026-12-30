@@ -1,0 +1,85 @@
+from datetime import timedelta
+
+start_all()
+machine.wait_for_unit("multi-user.target")
+
+
+def diagnostics(unit):
+    show = machine.succeed(
+        f"systemctl show --no-pager -p LoadState -p ActiveState -p Result "
+        f"-p ExecMainStatus -p ExecMainCode -p StatusText -p NRestarts {unit} || true"
+    ).strip()
+    status = machine.succeed(f"systemctl status --no-pager -l {unit} || true").strip()
+    journal = machine.succeed(
+        f"journalctl -u {unit} -b --no-pager -n 100 || true"
+    ).strip()
+    return f"\n--- {unit} status ---\n{show}\n--- {unit} systemctl status ---\n{status}\n--- {unit} journal ---\n{journal}"
+
+
+services = [
+    "aint.service",
+    "backrest.service",
+    "caddy.service",
+    "forgejo.service",
+    "glance.service",
+    "immich-machine-learning.service",
+    "immich-server.service",
+    "jellyfin.service",
+    "kavita.service",
+    "navidrome.service",
+    "postgresql.service",
+    "radicale.service",
+    "redis-immich.service",
+    "redis-searx.service",
+    "searx-init.service",
+    "sftpgo.service",
+    "syncthing.service",
+    "syncthing-init.service",
+    "unbound.service",
+    "uwsgi.service",
+    "vaultwarden.service",
+    "vikunja.service",
+]
+
+failures = []
+failed_units = set()
+
+for unit in services:
+    try:
+        machine.wait_for_unit(unit, timeout=timedelta(seconds=120))
+    except Exception as error:
+        failures.append(f"{unit}: {error}")
+        failed_units.add(unit)
+
+try:
+    machine.succeed("systemctl start backup-vaultwarden.service")
+    backup = machine.succeed("cat /srv/bak/vaultwarden/vm-test-backup").strip()
+    if backup != "test-backup":
+        failures.append(f"backup-vaultwarden: unexpected backup content {backup!r}")
+        failed_units.add("backup-vaultwarden.service")
+except Exception as error:
+    failures.append(f"backup-vaultwarden.service: {error}")
+    failed_units.add("backup-vaultwarden.service")
+
+load_state = machine.succeed(
+    "systemctl show -p LoadState --value unbound-blocklist-update.service"
+).strip()
+if load_state != "loaded":
+    failures.append(f"unbound-blocklist-update: LoadState={load_state!r}")
+    failed_units.add("unbound-blocklist-update.service")
+
+exec_start = machine.succeed(
+    "systemctl show -p ExecStart --value unbound-blocklist-update.service"
+).strip()
+if not exec_start:
+    failures.append("unbound-blocklist-update: missing ExecStart")
+    failed_units.add("unbound-blocklist-update.service")
+
+if failures:
+    details = "\n".join(diagnostics(unit) for unit in sorted(failed_units))
+    raise Exception(
+        "Service runtime checks failed:\n"
+        + "\n".join(failures)
+        + "\n"
+        + details
+    )

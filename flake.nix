@@ -103,6 +103,34 @@
           ]
           ++ extraModules;
         };
+
+      ventiVm = nixpkgs.lib.nixosSystem {
+        specialArgs = {
+          inherit inputs;
+          secrets = "${self}/secrets";
+        };
+        modules = [
+          ./hosts/venti-vm
+          (nixpkgs + "/nixos/modules/virtualisation/qemu-vm.nix")
+          aint.nixosModules.default
+        ];
+      };
+
+      ventiHardeningTest = nixpkgs.legacyPackages.${system}.testers.runNixOSTest {
+        name = "venti-hardening";
+        node.pkgsReadOnly = false;
+        node.specialArgs = {
+          inherit inputs;
+          secrets = "${self}/secrets";
+        };
+        nodes.machine = {
+          imports = [
+            ./hosts/venti-vm
+            aint.nixosModules.default
+          ];
+        };
+        testScript = builtins.readFile ./hosts/venti-vm/test.py;
+      };
     in
     {
       nixosConfigurations = {
@@ -118,6 +146,8 @@
             aint.nixosModules.default
           ];
         };
+
+        venti-vm = ventiVm;
 
         xiao = mkHost {
           host = ./hosts/xiao;
@@ -169,6 +199,8 @@
         in
         {
           ivy-docs = docs.config.system.build.ivy-docs;
+          venti-vm = ventiVm.config.system.build.vm;
+          venti-hardening-test = ventiHardeningTest;
         };
     };
 }

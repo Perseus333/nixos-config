@@ -1,5 +1,56 @@
 # To Do
+# NixOS Desktop Quests
 
+## To Do
+- [ ] Fix new window maximize borders
+- [ ] Add fleet-wide VM simulation
+- [ ] Replace sudo for lad
+- [ ] Allocate storage from Fedora to NixOS 
+- [ ] Fix /boot/loader/random-seed visible to world
+- [ ] Make physical volume buttons work
+
+## Done
+- [x] Audit security of derived age key implementation by 3rd party
+- [x] Other points in ~/Documents/client-attack-vectors.md
+- [x] USB rubber duck guard - not worth
+- [x] Firmware update
+- [x] Firmware admin panel password
+- [x] Consider adding TPM after lanzaboote
+- [x] Add secure boot via lanzaboote
+- [x] Evaluate tmp as tmpfs & nix build dir
+- [x] Auto clean /tmp 
+- [x] Evaluate impermanence - not worth
+- [x] Enable LUKS
+- [x] Migrate to btrfs
+- [x] Port Obsidian folder
+- [x] Install main applications
+- [x] Set GTK (and QT?) themes to dark
+- [x] Fix ZSH weird writing stuff
+- [x] Full hyprland shortcut parity
+- [x] Add proper git credentials for perseus
+- [x] Make the mousepad tap work
+- [x] Join with ivy nixos-config
+- [x] Make mouse smaller
+- [x] Add dwindle window splitting
+- [x] Port Brave browser
+- [x] Fix Nvim not finding C compiler
+- [x] Install NerdFonts for the terminal
+- [x] Auto-delete old generations & save specific ones
+- [x] Fix NixOS rebuild warnings
+- [x] Customize vim to everforest theme
+- [x] Add a wallpaper
+- [x] Make brightness buttons work
+- [x] Make keyboard volume buttons work
+- [x] Reverse scrollwheel direction
+- [x] Fix the large package dependencies
+- [x] Switch to my own keyboard layout
+- [x] Reset the terminal cursor 
+- [x] Add custom nixos-rebuild script 
+- [x] Make the browser spawn in workspace 2
+- [x] Make the first workspace be workspace 1
+- [x] Make the power button just sleep (not shutdown)
+
+## Server TODO
 ## To Do for V1.0
 
 V1.0 will be the first polished (and probably public) version of this repo. 
@@ -59,51 +110,4 @@ In no particular order:
 - [x] Set up Authelia/Kanidm/whatever to work properly in front of other services (2026-03-16)
 - [x] Create a To Do (2026-03-15)
 
-# NixOS Desktop Quests
 
-## To Do
-- [ ] Replace sudo for run0
-- [ ] Allocate storage from Fedora to NixOS 
-- [ ] Fix /boot/loader/random-seed visible to world
-- [ ] Make physical volume buttons work
-
-## Done
-- [x] Audit security of derived age key implementation by 3rd party
-- [x] Other points in ~/Documents/client-attack-vectors.md
-- [x] USB rubber duck guard - not worth
-- [x] Firmware update
-- [x] Firmware admin panel password
-- [x] Consider adding TPM after lanzaboote
-- [x] Add secure boot via lanzaboote
-- [x] Evaluate tmp as tmpfs & nix build dir
-- [x] Auto clean /tmp 
-- [x] Evaluate impermanence - not worth
-- [x] Enable LUKS
-- [x] Migrate to btrfs
-- [x] Port Obsidian folder
-- [x] Install main applications
-- [x] Set GTK (and QT?) themes to dark
-- [x] Fix ZSH weird writing stuff
-- [x] Full hyprland shortcut parity
-- [x] Add proper git credentials for perseus
-- [x] Make the mousepad tap work
-- [x] Join with ivy nixos-config
-- [x] Make mouse smaller
-- [x] Add dwindle window splitting
-- [x] Port Brave browser
-- [x] Fix Nvim not finding C compiler
-- [x] Install NerdFonts for the terminal
-- [x] Auto-delete old generations & save specific ones
-- [x] Fix NixOS rebuild warnings
-- [x] Customize vim to everforest theme
-- [x] Add a wallpaper
-- [x] Make brightness buttons work
-- [x] Make keyboard volume buttons work
-- [x] Reverse scrollwheel direction
-- [x] Fix the large package dependencies
-- [x] Switch to my own keyboard layout
-- [x] Reset the terminal cursor 
-- [x] Add custom nixos-rebuild script 
-- [x] Make the browser spawn in workspace 2
-- [x] Make the first workspace be workspace 1
-- [x] Make the power button just sleep (not shutdown)
