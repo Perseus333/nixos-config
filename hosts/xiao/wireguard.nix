@@ -43,7 +43,7 @@ in
       }
       {
         # laptop (kazuha)
-        publicKey = "DG7QHUUJVB2WHKYkWJ7XRBaC4D4hubtJ2PBiq/y5slw=";
+        publicKey = "qTPGw6jSrXBNS6uhYvSBwDjGQR+AsugynTFeCSqiyxs=";
         presharedKeyFile = config.sops.secrets.wg-kazuha-xiao-psk.path;
         allowedIPs = [ "10.8.0.2/32" ];
       }

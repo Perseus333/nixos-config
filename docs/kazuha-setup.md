@@ -230,14 +230,16 @@ sudo systemd-cryptenroll --wipe-slot=tpm2 \
   /dev/disk/by-partuuid/43a681ba-703e-4d1c-96fe-9cffbdfebc7c
 ```
 
-## WireGuard (optional)
+## WireGuard
 
-WireGuard is currently disabled: `./wireguard.nix` is commented out in `hosts/kazuha/default.nix`, and `hosts/kazuha/wireguard.nix` sets `autostart = false`. Kazuha peers with Xiao (`6Sf+v5/ZpUFXK4BKaz5GrxafGe3V2VXkSPpAKs1seC8=`) at `87.106.83.12:1558`; Venti is the DNS/server at `10.8.0.1`. To enable it:
+Kazuha connects to Xiao (`6Sf+v5/ZpUFXK4BKaz5GrxafGe3V2VXkSPpAKs1seC8=`) at `87.106.83.12:1558` as `10.8.0.2/32`, with Venti as DNS/server at `10.8.0.1`. `./wireguard.nix` is imported and `wg-int` autostarts.
 
-1. Ensure `wg-kazuha-private-key` and `wg-kazuha-xiao-psk` exist in `secrets/hosts/kazuha.yaml`. Update `hosts/kazuha/wireguard.nix` to use Xiao's public key and `wg-kazuha-xiao-psk` if it still points at Venti.
-2. Uncomment `./wireguard.nix` in `hosts/kazuha/default.nix`.
-3. Apply the config with `switch-nixos`.
-4. Start it with `sudo systemctl start wg-quick-wg-int`, or set `autostart = true` and rebuild.
+Prerequisites in `secrets/hosts/kazuha.yaml`:
+
+- `wg-kazuha-private-key`: the private key whose public key is `DG7QHUUJVB2WHKYkWJ7XRBaC4D4hubtJ2PBiq/y5slw=` in `hosts/xiao/wireguard.nix`.
+- `wg-kazuha-xiao-psk`: the same pre-shared key as `wg-kazuha-xiao-psk` in `secrets/hosts/xiao.yaml`.
+
+Apply with `switch-nixos`, then check `wg show wg-int` and `ssh xiao-wg`.
 
 ## Cleanup and UEFI
 

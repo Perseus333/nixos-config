@@ -2,6 +2,7 @@
 # NixOS Desktop Quests
 
 ## To Do
+- [ ] Make aether join the NixOS family once venti and xiao are fixed
 - [ ] Fix new window maximize borders
 - [ ] Add fleet-wide VM simulation
 - [ ] Replace sudo for lad
