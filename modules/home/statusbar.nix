@@ -25,8 +25,8 @@ in
       position = "bottom";
       statusCommand = "${statusScript}";
       fonts = {
-        names = [ "Noto Sans Mono" ];
-        size = 9.0;
+        names = [ "UbuntuMono Nerd Font" ];
+        size = 10.0;
       };
 
       colors = {

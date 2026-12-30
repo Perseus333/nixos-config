@@ -17,6 +17,7 @@
     style = ''
       * {
           --br: 18px;
+          font-family: "Ubuntu";
           font-size: 16px;
       }
 
