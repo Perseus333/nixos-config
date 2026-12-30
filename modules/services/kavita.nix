@@ -8,9 +8,10 @@
 
   services.kavita = {
     enable = true;
+    credentials."kavita-token" = config.sops.secrets."kavita-token".path;
     settings = {
       Port = config.ports.kavita;
-      TokenKey = config.sops.secrets."kavita-token".path;
+      TokenKey = "@kavita-token@";
     };
     dataDir = "/var/lib/kavita";
   };

@@ -1,3 +1,4 @@
+import json
 from datetime import timedelta
 
 start_all()
@@ -84,6 +85,15 @@ secret_lines = [
 if secret_lines != ["test"]:
     failures.append(f"searx secret_key was not substituted: {secret_lines!r}")
     failed_units.add("searx-init.service")
+
+kavita_settings = json.loads(
+    machine.succeed("cat /var/lib/kavita/config/appsettings.json")
+)
+if kavita_settings.get("TokenKey") != "test":
+    failures.append(
+        f"kavita TokenKey was not replaced from credential: {kavita_settings.get('TokenKey')!r}"
+    )
+    failed_units.add("kavita.service")
 
 if failures:
     details = "\n".join(diagnostics(unit) for unit in sorted(failed_units))
