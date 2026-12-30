@@ -71,8 +71,8 @@
           "${mod}+i" = "exec ${pkgs.helium}/bin/helium";
 
           "${mod}+w" = "kill";
-          "${mod}+m" = "exec ${config.home.homeDirectory}/.local/bin/sway-maximize";
-          "${mod}+Shift+m" = "exec ${config.home.homeDirectory}/.local/bin/sway-maximize hidebar";
+          "${mod}+m" = "exec ${config.home.homeDirectory}/.local/bin/sway-helper maximize";
+          "${mod}+Shift+m" = "exec ${config.home.homeDirectory}/.local/bin/sway-helper maximize hidebar";
 
           "${mod}+p" =
             ''exec grim -g "$(slurp)" - | tee ~/Pictures/Screenshots/Screenshot_$(date +%Y%m%d-%H%M%S).png | wl-copy'';
@@ -85,19 +85,19 @@
           "${mod}+Ctrl+Right" = "workspace next";
           "${mod}+Ctrl+Left" = "workspace prev";
 
-          "${mod}+Right" = "exec ${config.home.homeDirectory}/.local/bin/cyclon next";
-          "${mod}+Left" = "exec ${config.home.homeDirectory}/.local/bin/cyclon prev";
-          "Alt+Tab" = "exec ${config.home.homeDirectory}/.local/bin/cyclon next";
+          "${mod}+Right" = "exec ${config.home.homeDirectory}/.local/bin/sway-helper cycle next";
+          "${mod}+Left" = "exec ${config.home.homeDirectory}/.local/bin/sway-helper cycle prev";
+          "Alt+Tab" = "exec ${config.home.homeDirectory}/.local/bin/sway-helper cycle next";
 
-          "${mod}+Shift+Left" = "exec ${config.home.homeDirectory}/.local/bin/sway-tile resize left";
-          "${mod}+Shift+Right" = "exec ${config.home.homeDirectory}/.local/bin/sway-tile resize right";
-          "${mod}+Shift+Up" = "exec ${config.home.homeDirectory}/.local/bin/sway-tile resize up";
-          "${mod}+Shift+Down" = "exec ${config.home.homeDirectory}/.local/bin/sway-tile resize down";
+          "${mod}+Shift+Left" = "resize grow left 30 px";
+          "${mod}+Shift+Right" = "resize grow right 30 px";
+          "${mod}+Shift+Up" = "resize grow up 30 px";
+          "${mod}+Shift+Down" = "resize grow down 30 px";
 
-          "${mod}+Alt+Left" = "exec ${config.home.homeDirectory}/.local/bin/sway-tile move left";
-          "${mod}+Alt+Right" = "exec ${config.home.homeDirectory}/.local/bin/sway-tile move right";
-          "${mod}+Alt+Up" = "exec ${config.home.homeDirectory}/.local/bin/sway-tile move up";
-          "${mod}+Alt+Down" = "exec ${config.home.homeDirectory}/.local/bin/sway-tile move down";
+          "${mod}+Alt+Left" = "exec ${config.home.homeDirectory}/.local/bin/sway-helper move left";
+          "${mod}+Alt+Right" = "exec ${config.home.homeDirectory}/.local/bin/sway-helper move right";
+          "${mod}+Alt+Up" = "exec ${config.home.homeDirectory}/.local/bin/sway-helper move up";
+          "${mod}+Alt+Down" = "exec ${config.home.homeDirectory}/.local/bin/sway-helper move down";
 
           "XF86AudioRaiseVolume" = "exec ${pkgs.wireplumber}/bin/wpctl set-volume @DEFAULT_AUDIO_SINK@ 1%+";
           "XF86AudioLowerVolume" = "exec ${pkgs.wireplumber}/bin/wpctl set-volume @DEFAULT_AUDIO_SINK@ 1%-";
@@ -136,9 +136,7 @@
       startup = [
         # Hyprland Dwindle-like autotiling
         { command = "autotiling-rs"; }
-        { command = "${config.home.homeDirectory}/.local/bin/smart-borders"; }
-        { command = "${config.home.homeDirectory}/.local/bin/sway-follow-window"; }
-        { command = "${config.home.homeDirectory}/.local/bin/sway-maximize watch"; }
+        { command = "${config.home.homeDirectory}/.local/bin/sway-helper daemon"; }
       ];
 
       defaultWorkspace = "workspace number 1";
@@ -157,32 +155,20 @@
 
   home.file."Pictures/Screenshots/.keep".text = "";
 
-  home.file.".local/bin/cyclon" = {
-    source = ../../scripts/cyclon.sh;
-    executable = true;
-  };
-
-  home.file.".local/bin/smart-borders" = {
-    source = ../../scripts/smart-borders.sh;
-    executable = true;
-  };
-
-  home.file.".local/bin/sway-follow-window" = {
-    source = ../../scripts/sway-follow-window.sh;
-    executable = true;
-  };
-
-  home.file.".local/bin/sway-tile" = {
-    source = ../../scripts/sway-tile.sh;
-    executable = true;
-  };
-
-  home.file.".local/bin/sway-maximize" = {
-    source = ../../scripts/sway-maximize.sh;
+  home.file.".local/bin/sway-helper" = {
+    source = pkgs.writers.writePython3 "sway-helper" {
+      libraries = [ pkgs.python3Packages.i3ipc ];
+      flakeIgnore = [ "E501" "W503" ];
+    } (builtins.readFile ../../scripts/sway-helper.py);
     executable = true;
   };
 
   wayland.windowManager.sway.extraConfig = ''
+    smart_borders on
+    for_window [app_id="^helium$"] focus
+    for_window [class="^Helium$"] focus
+    for_window [app_id="^obsidian$"] focus
+    for_window [class="^obsidian$"] focus
     bindgesture swipe:3:left workspace next
     bindgesture swipe:3:right workspace prev
   '';
