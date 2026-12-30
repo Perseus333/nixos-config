@@ -17,7 +17,7 @@ in
     ../../modules/networking/port-map.nix
     ../../modules/networking/unbound.nix
     ../../modules/services
-    ../venti/hardening-assignments.nix
+    ../../hosts/venti/hardening-assignments.nix
   ];
 
   options.sops.secrets = lib.mkOption {

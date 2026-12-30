@@ -18,6 +18,8 @@ for node, unit in [
     (venti, "unbound.service"),
     (venti, "caddy.service"),
     (venti, "fleet-backend.service"),
+    (xiao, "sshd.service"),
+    (venti, "sshd.service"),
 ]:
     node.wait_for_unit(unit, timeout=timedelta(seconds=120))
 
@@ -36,6 +38,20 @@ client.succeed(
     "endpoint 203.0.113.10:1558 persistent-keepalive 25"
 )
 client.succeed("ip route replace 10.8.0.0/24 dev wg-int")
+
+client.succeed(
+    "mkdir -p /root/.ssh && chmod 700 /root/.ssh && "
+    "rm -f /root/.ssh/id_ed25519 /root/.ssh/id_ed25519.pub && "
+    "ssh-keygen -q -t ed25519 -N '' -f /root/.ssh/id_ed25519"
+)
+client_ssh_pub = client.succeed("cat /root/.ssh/id_ed25519.pub").strip()
+for node in (xiao, venti):
+    node.succeed(
+        "install -d -o non -g users -m 700 /home/non/.ssh && "
+        f"printf '%s\\n' '{client_ssh_pub}' > /home/non/.ssh/authorized_keys && "
+        "chown non:users /home/non/.ssh/authorized_keys && "
+        "chmod 600 /home/non/.ssh/authorized_keys"
+    )
 
 handshake_check = (
     "wg show %s latest-handshakes | "
@@ -86,9 +102,51 @@ check(
     ),
 )
 
+SSH_OPTS = (
+    "-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null "
+    "-o BatchMode=yes -o ConnectTimeout=5 -o LogLevel=ERROR "
+    "-i /root/.ssh/id_ed25519 -p 4684"
+)
+
+check(
+    "ssh client to xiao via wireguard",
+    lambda: client.wait_until_succeeds(
+        f"ssh {SSH_OPTS} non@10.8.0.5 'echo ssh-ok' | grep -qx ssh-ok",
+        timeout=timedelta(seconds=30),
+    ),
+)
+
+check(
+    "ssh client to venti via wireguard",
+    lambda: client.wait_until_succeeds(
+        f"ssh {SSH_OPTS} non@10.8.0.1 'echo ssh-ok' | grep -qx ssh-ok",
+        timeout=timedelta(seconds=30),
+    ),
+)
+
+check(
+    "lan client dns to venti",
+    lambda: client.wait_until_succeeds(
+        "dig +short @192.168.50.10 home.perseuslynx.dev A | grep -qx '10.8.0.1'",
+        timeout=timedelta(seconds=30),
+    ),
+)
+
+check(
+    "lan client ssh to venti is refused",
+    lambda: client.fail(
+        f"timeout 5 ssh {SSH_OPTS} non@192.168.50.10 'echo ssh-ok'"
+    ),
+)
+
 check(
     "venti wan is not exposed",
     lambda: client.fail("nc -z -w 3 203.0.113.30 443"),
+)
+
+check(
+    "venti wan ssh is refused",
+    lambda: client.fail("nc -z -w 3 203.0.113.30 4684"),
 )
 
 check(

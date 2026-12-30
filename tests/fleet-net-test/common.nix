@@ -21,6 +21,7 @@
     iproute2
     netcat-openbsd
     nftables
+    openssh
     wireguard-tools
   ];
 

@@ -12,6 +12,10 @@
   ];
 
   networking.hostName = "fleet-xiao";
+  users.users.non = {
+    isNormalUser = true;
+    extraGroups = [ "wheel" ];
+  };
   ivy.roles.relay.enable = true;
 
   networking.interfaces.eth1.ipv4.addresses = [

@@ -104,19 +104,19 @@
           ++ extraModules;
         };
 
-      ventiVm = nixpkgs.lib.nixosSystem {
+      testVms.venti = nixpkgs.lib.nixosSystem {
         specialArgs = {
           inherit inputs;
           secrets = "${self}/secrets";
         };
         modules = [
-          ./hosts/venti-vm
+          ./tests/venti-vm
           (nixpkgs + "/nixos/modules/virtualisation/qemu-vm.nix")
           aint.nixosModules.default
         ];
       };
 
-      ventiHardeningTest = nixpkgs.legacyPackages.${system}.testers.runNixOSTest {
+      tests.venti-hardening = nixpkgs.legacyPackages.${system}.testers.runNixOSTest {
         name = "venti-hardening";
         node.pkgsReadOnly = false;
         node.specialArgs = {
@@ -125,18 +125,18 @@
         };
         nodes.machine = {
           imports = [
-            ./hosts/venti-vm
+            ./tests/venti-vm
             aint.nixosModules.default
           ];
         };
-        testScript = builtins.readFile ./hosts/venti-vm/test.py;
+        testScript = builtins.readFile ./tests/venti-vm/test.py;
       };
 
-      fleetNetTest = nixpkgs.legacyPackages.${system}.testers.runNixOSTest {
+      tests.fleet-net = nixpkgs.legacyPackages.${system}.testers.runNixOSTest {
         name = "fleet-net";
         node.pkgsReadOnly = false;
-        nodes = import ./hosts/fleet-net-test/nodes.nix;
-        testScript = builtins.readFile ./hosts/fleet-net-test/test.py;
+        nodes = import ./tests/fleet-net-test/nodes.nix;
+        testScript = builtins.readFile ./tests/fleet-net-test/test.py;
       };
     in
     {
@@ -153,8 +153,6 @@
             aint.nixosModules.default
           ];
         };
-
-        venti-vm = ventiVm;
 
         xiao = mkHost {
           host = ./hosts/xiao;
@@ -206,9 +204,9 @@
         in
         {
           ivy-docs = docs.config.system.build.ivy-docs;
-          venti-vm = ventiVm.config.system.build.vm;
-          venti-hardening-test = ventiHardeningTest;
-          fleet-net-test = fleetNetTest;
+          venti-vm = testVms.venti.config.system.build.vm;
+          venti-hardening-test = tests.venti-hardening;
+          fleet-net-test = tests.fleet-net;
         };
     };
 }

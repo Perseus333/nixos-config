@@ -12,6 +12,10 @@
   ];
 
   networking.hostName = "fleet-venti";
+  users.users.non = {
+    isNormalUser = true;
+    extraGroups = [ "wheel" ];
+  };
   ivy.roles.server.enable = true;
   ivy.roles.server.adblock.enable = false;
   ivy.roles.server.cert-manager.enable = false;
@@ -22,6 +26,15 @@
 
   networking.interfaces.eth1.ipv4.addresses = [
     { address = "203.0.113.30"; prefixLength = 24; }
+  ];
+
+  virtualisation.interfaces.eth2 = {
+    vlan = 2;
+    assignIP = false;
+  };
+
+  networking.interfaces.eth2.ipv4.addresses = [
+    { address = "192.168.50.10"; prefixLength = 24; }
   ];
 
   networking.wireguard.interfaces.wg0 = {
