@@ -6,7 +6,11 @@ Note: Steps that begin with C are to be run locally, and those with S in the ser
 
 1. C: Reinstall the image of the server (Ubuntu latest version works fine).
 
-2. C: SSH into Xiao as root with the IONOS password for bootstrap (optionally run `ssh-copy-id root@XIAO_IP` so bootstrap access survives the reboot).
+2. C: SSH into Xiao as root with the IONOS password for bootstrap. Then copy your SSH id because you will not be able to SSH back in after the install with a password:
+
+```sh
+ssh-copy-id root@XIAO_IP
+```
 
 3. S: Run [nixos-infect](https://github.com/elitak/nixos-infect):
 ```sh
