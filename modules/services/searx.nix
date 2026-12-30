@@ -19,6 +19,8 @@
       chmod-socket = "660";
     };
 
+    environmentFile = config.sops.secrets."searx-env".path;
+
     # Searx configuration
     settings = {
       # Instance settings
@@ -56,12 +58,11 @@
       };
 
       # Server configuration
-      environmentFile = config.sops.secrets."searx-env".path;
       server = {
         base_url = "https://search.perseuslynx.dev";
         port = config.ports.searxng;
         bind_address = "127.0.0.1";
-        secret_key = "@SEARX_SECRET@";
+        secret_key = "$SEARX_SECRET";
         limiter = false;
         public_instance = false;
         image_proxy = true;

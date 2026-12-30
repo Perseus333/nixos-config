@@ -75,6 +75,16 @@ if not exec_start:
     failures.append("unbound-blocklist-update: missing ExecStart")
     failed_units.add("unbound-blocklist-update.service")
 
+searx_settings = machine.succeed("cat /run/searx/settings.yml")
+secret_lines = [
+    line.split(":", 1)[1].strip().strip("'\"")
+    for line in searx_settings.splitlines()
+    if line.strip().startswith("secret_key:")
+]
+if secret_lines != ["test"]:
+    failures.append(f"searx secret_key was not substituted: {secret_lines!r}")
+    failed_units.add("searx-init.service")
+
 if failures:
     details = "\n".join(diagnostics(unit) for unit in sorted(failed_units))
     raise Exception(
