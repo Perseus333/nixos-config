@@ -21,14 +21,13 @@ When creating new secrets place them according to the established structure, and
 ```
 secrets/
 ├── hosts
-├── users
 ├── services
 └── shared
 ```
 
 Secrets which are host-specific, particularly their private keys, should be placed in the appropriate `secrets/hosts/HOST.yaml`. That file should only be accessible with the age keys for that host plus the global keys.
 
-If a user has specific secrets, such as their password hash, then it should be placed in `secrets/users/USER.yaml`. In this case, provided that the user is distributed across several machines, list all age keys necessary.
+User password hashes are host-specific and live in `secrets/hosts/HOST.yaml` as `<user>-<hostname>-pwd-hash` (for example `perseus-kazuha-pwd-hash`). There is no `secrets/users/` directory.
 
 Any secrets pertaining to a single service should be inside services in `secrets/services/SERVICE.yaml`. Some services may require `.env` files, just remember to specify that with the `format` option. Access should be managed for the entire `secrets/services/` directory under the age keys of hosts with the `server` role.
 

@@ -6,6 +6,7 @@ This guide covers the steps outside of the NixOS config needed for kazuha's stor
 
 - [LUKS](#luks)
 - [SOPS and user password](#sops-and-user-password)
+- [SSH and signing](#ssh-and-signing)
 - [Secure Boot (lanzaboote)](#secure-boot-lanzaboote)
 - [Firmware updates](#firmware-updates)
 - [TPM2 and PIN](#tpm2-and-pin)
@@ -41,10 +42,34 @@ Keep a recovery USB and the LUKS passphrase offline.
 
 ## SOPS and user password
 
-Kazuha decrypts secrets with `/var/lib/sops-nix/key.txt`; keep it backed up offline. The user password hash is `perseus-kazuha-pwd-hash` in `secrets/hosts/kazuha.yaml`, and `users.mutableUsers = false`, so `passwd` changes do not persist. To change the password, edit that secret and run `switch-nixos`. See `docs/managing-secrets.md` for key handling.
+Kazuha decrypts secrets with `/var/lib/sops-nix/key.txt`; keep it backed up offline. On a fresh install, derive the kazuha runtime key and install it root-only before the first `switch-nixos` that needs secrets:
+
+```sh
+keyfile="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/kazuha-age-key.txt"
+nix shell nixpkgs#yubikey-manager -c \
+  python3 scripts/derive-age-key.py derive --token 3755 --name kazuha --out "$keyfile"
+sudo install -d -o root -g root -m 700 /var/lib/sops-nix
+sudo install -o root -g root -m 400 "$keyfile" /var/lib/sops-nix/key.txt
+rm -f "$keyfile"
+```
+
+Use `--token 4022` for the backup YubiKey. See `docs/derived-age-keys.md` for key derivation and recovery.
+
+The user password hash is `perseus-kazuha-pwd-hash` in `secrets/hosts/kazuha.yaml`, and `users.mutableUsers = false`, so `passwd` changes do not persist. To change the password, edit that secret and run `switch-nixos`. See `docs/managing-secrets.md` for key handling.
 
 ```sh
 sudo ls -l /var/lib/sops-nix/key.txt
+```
+
+## SSH and signing
+
+Kazuha does not run an SSH server; `openssh.authorizedKeys` in `modules/base/users.nix` is unused on this host. Outgoing SSH to GitHub, Venti and Xiao uses the YubiKey-backed keys `~/.ssh/id_yubikey_3755` and `~/.ssh/id_yubikey_4022` configured in `home/common.nix`. Restore or generate those files before using `git` over SSH or `ssh venti-wg`/`ssh xiao-wg`; they are not managed by Nix.
+
+Git commit signing is enabled in `home/common.nix` and uses `~/.ssh/id_ed25519.pub`. Provision the matching key pair from your offline backup. `~/.ssh/allowed_signers` is generated declaratively; add the public key there if you rotate it.
+
+```sh
+git config --get user.signingkey
+git log --show-signature -1
 ```
 
 ## Secure Boot (lanzaboote)
@@ -105,19 +130,21 @@ nix shell nixpkgs#msitools nixpkgs#gcab nixpkgs#dos2unix -c \
   ./repack.sh ~/Downloads/SurfacePro9_Win11_*.msi -o fwupdates
 ```
 
-`repack.sh` currently misses `SurfaceUEFI` because newer INFs use `Firmware0_Install,UEFI\RES_{...}` instead of `Firmware_Install,UEFI`. Build the UEFI cab manually for the GUID present on this machine, `f914f92a-9061-4f1a-95a5-edccd5ce0e09`:
+`repack.sh` currently misses `SurfaceUEFI` because newer INFs use `Firmware0_Install,UEFI\RES_{...}` instead of `Firmware_Install,UEFI`. Build the UEFI cab manually for the GUID present in `SurfaceUEFI.inf` on this machine. Set `guid` and `version` from the extracted INF before running:
 
 ```sh
 mkdir -p /tmp/surface-msi /tmp/surfaceuefi-cab
 nix shell nixpkgs#msitools -c msiextract -C /tmp/surface-msi ~/Downloads/SurfacePro9_Win11_*.msi
 cd /tmp/surfaceuefi-cab
 cp /tmp/surface-msi/SurfaceUpdate/surfaceuefi/SurfaceUEFI_*_0.bin firmware.bin
-cat > firmware.metainfo.xml <<'EOF'
+guid=f914f92a-9061-4f1a-95a5-edccd5ce0e09 # replace with the GUID present in SurfaceUEFI.inf
+version=402680463.0 # replace with decimal FirmwareVersion from SurfaceUEFI.inf, plus .0
+cat > firmware.metainfo.xml <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="firmware">
-  <id>com.surfacelinux.firmware.f914f92a-9061-4f1a-95a5-edccd5ce0e09</id>
+  <id>com.surfacelinux.firmware.${guid}</id>
   <provides>
-    <firmware type="flashed">f914f92a-9061-4f1a-95a5-edccd5ce0e09</firmware>
+    <firmware type="flashed">${guid}</firmware>
   </provides>
   <name>Surface Firmware</name>
   <summary>Surface UEFI</summary>
@@ -131,7 +158,7 @@ cat > firmware.metainfo.xml <<'EOF'
   <project_license>proprietary</project_license>
   <developer_name>Microsoft</developer_name>
   <releases>
-    <release version="402680463.0" timestamp="1792627200"/>
+    <release version="${version}" timestamp="$(date +%s)"/>
   </releases>
 </component>
 EOF
@@ -205,9 +232,9 @@ sudo systemd-cryptenroll --wipe-slot=tpm2 \
 
 ## WireGuard (optional)
 
-WireGuard is currently disabled: `./wireguard.nix` is commented out in `hosts/kazuha/default.nix`, and `networking.wg-quick.interfaces.wg-int.autostart = false`. To enable it:
+WireGuard is currently disabled: `./wireguard.nix` is commented out in `hosts/kazuha/default.nix`, and `hosts/kazuha/wireguard.nix` sets `autostart = false`. Kazuha peers with Xiao (`6Sf+v5/ZpUFXK4BKaz5GrxafGe3V2VXkSPpAKs1seC8=`) at `87.106.83.12:1558`; Venti is the DNS/server at `10.8.0.1`. To enable it:
 
-1. Ensure `wg-kazuha-private-key` and `wg-kazuha-venti-psk` exist in `secrets/hosts/kazuha.yaml`.
+1. Ensure `wg-kazuha-private-key` and `wg-kazuha-xiao-psk` exist in `secrets/hosts/kazuha.yaml`. Update `hosts/kazuha/wireguard.nix` to use Xiao's public key and `wg-kazuha-xiao-psk` if it still points at Venti.
 2. Uncomment `./wireguard.nix` in `hosts/kazuha/default.nix`.
 3. Apply the config with `switch-nixos`.
 4. Start it with `sudo systemctl start wg-quick-wg-int`, or set `autostart = true` and rebuild.

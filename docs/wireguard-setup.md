@@ -2,11 +2,13 @@
 
 ## Adding a new client
 
+Venti is the WireGuard server at `10.8.0.1`. Xiao is the relay at `10.8.0.5` and the public endpoint at `87.106.83.12:1558`. Clients use Venti for DNS.
+
 To add a new client you will need to modify 3 configs:
 
-- The config file for your client (`xiao.conf`) which you will load (either in /etc/wireguard/ or in the WireGuard app) when enabling wireguard on that client.
-- The client identifier in `/hosts/xiao/wireguard.nix` in the `peers` block (`conf_for_xiao.txt`), and the client ID in `secret_names`.
-- The `secrets/services/wireguard.yaml` (`line_for_sops.txt`), to append the pre-shared key.
+- The client config file (`xiao.conf`), which you load (in `/etc/wireguard/` or the WireGuard app) when enabling WireGuard on that client.
+- The peer block in `hosts/xiao/wireguard.nix` (`conf_for_xiao.txt`), and `"wg-<clientID>-psk"` in `secret-names`.
+- `secrets/hosts/xiao.yaml` (`line_for_sops.txt`), to append the pre-shared key. Venti's shared PSK lives in `secrets/shared/xiao-venti.yaml`.
 
 To make life easier for you, below is a script that will generate all configs and place them in your current directory under `deleteAfterUse/`. You should run it in a trusted machine which has the `wireguard-tools` installed.
 
@@ -15,7 +17,7 @@ To make life easier for you, below is a script that will generate all configs an
 
 # Constants, remember to update
 xiaoPubIP="87.106.83.12"
-xiaoWgIP="10.8.0.1"
+ventiWgIP="10.8.0.1"
 mask="10.8.0"
 wgPort="1558"
 mtu="1280"
@@ -36,7 +38,7 @@ conf_for_client=$(cat << EOF
 [Interface]
 PrivateKey = ${clientPrivKey}
 Address = ${mask}.${clientNum}/32
-DNS = ${xiaoWgIP}
+DNS = ${ventiWgIP}
 MTU = ${mtu}
 
 [Peer]

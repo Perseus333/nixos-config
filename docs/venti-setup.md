@@ -6,7 +6,7 @@ Before starting, you probably want to recover 2 files:
 
 1. Age key file already registered in `.sops.yaml` - This will unlock the secrets, otherwise they will need to be re-generated, that is outside of the scope of this guide.
 
-2. Service data: as of the current configuration, the data is backed up in the secondary 1.8 TB disk. There should be at least 3 restic repositories; the ones that matter are `venti-self` and `media-venti`. Under the `venti-self` repository there should be `/var/lib/sops-nix/key.txt`. The public key listed there should be present in `.sops.yaml`. If you're me, you should also have the `kazuha` key somewhere in your workstation.
+2. Service data: as of the current configuration, the data is backed up on the separate ext4 disk labeled `backup`, mounted at `/mnt/backup`. There should be at least 3 restic repositories; the ones that matter are `venti-self` and `media-venti`. The `venti-self` repository includes `/var/lib`, which contains `/var/lib/sops-nix/key.txt` (the live key on Venti is `/persist/var/lib/sops-nix/key.txt`). The public key listed there should be present in `.sops.yaml`. If you're me, you should also have the `kazuha` key somewhere in your workstation.
 
 
 ## Preparing the System
@@ -45,18 +45,13 @@ ssh-keygen -f ".ssh/known_hosts" -R "SSH_ADDRESS"
 lsblk
 ```
 
-The name of the disks may vary but it should be similar to this plus your sda from the live USB stick, of the two, the largest will be the backup one (unless I change that in the future)
+The main disk is the NVMe containing the `cryptsystem` LUKS container and `rpool` ZFS pool, with the ESP mounted at `/boot`. The backup disk is the separate disk with the ext4 filesystem labeled `backup`. Disk names and sizes may vary:
 
-```txt
-[non@venti:~/nixos]$ lsblk
-NAME            MAJ:MIN RM   SIZE RO TYPE  MOUNTPOINTS
-zd0             230:0    0    32G  0 disk  [SWAP]
-nvme1n1         259:0    0   1.8T  0 disk  /mnt/backup <-- BACKUP
-nvme0n1         259:1    0 931.5G  0 disk              <-- MAIN
-├─nvme0n1p1     259:2    0     1G  0 part  /boot
-└─nvme0n1p2     259:3    0 930.5G  0 part              <-- Root
-  └─cryptsystem 254:0    0 930.5G  0 crypt
+```sh
+lsblk -o NAME,SIZE,FSTYPE,LABEL,MOUNTPOINTS
 ```
+
+The backup disk is not managed by disko (`disk.backup` in `hosts/venti/disko.nix` is commented out).
 
 This is a fork in the road; depending on your situation skip to any of the following headings:
 
@@ -95,8 +90,8 @@ nix-env -iA nixos.restic
 2. Mount the backup disk, and inspect its contents:
 
 ```sh
-mkdir /mnt-bak
-sudo mount /dev/BACKUP_BLOCK /mnt-bak
+mkdir -p /mnt-bak
+sudo mount /dev/disk/by-label/backup /mnt-bak
 sudo ls /mnt-bak
 ```
 
@@ -134,9 +129,14 @@ sudo chown -R root:root /mnt/persist/var/lib/sops-nix/
 ## Installing the Config
 
 
-1. If the disk is not yet formatted as indicated in `hosts/venti/disko.nix` then format and mount it:
+1. `hosts/venti/disko.nix` formats and mounts the main system disk only. On a fresh install, format and mount it:
 ```sh
 sudo nix --experimental-features "nix-command flakes" run github:nix-community/disko -- --mode destroy,format,mount --flake .#venti
+```
+
+The backup disk is imperative and must be an ext4 filesystem labeled `backup`, mounted at `/mnt/backup` (see `modules/services/backrest.nix`). On a fresh backup disk:
+```sh
+sudo mkfs.ext4 -L backup /dev/BACKUP_BLOCK
 ```
 
 2. After that step, it is assumed that you have gone through the previous section, or that you have an age key which has a public key listed in `.sops.yaml` already in `/persist/var/lib/sops-nix/key.txt`.

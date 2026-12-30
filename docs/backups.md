@@ -1,12 +1,10 @@
 # Backups Setup
 
-As of writing only 2 hosts are backed up:
-- Venti: main server
-- Xiao: wireguard relay
+Only Venti is backed up. Xiao is a stateless relay and is fully declared in this config. Kazuha is not covered by Backrest, so `/home/perseus` is unbacked; keep important files in `/srv/files/hot-storage` or copy them off-device manually.
 
-Xiao, being just a relay has no state and is fully declared in this config, thus it needs no backups. For that reason this will only cover Venti.
+All of the backups are done in incremental snapshots in [Restic](https://restic.net/) repositories and they are managed automatically with [Backrest](https://garethgeorge.github.io/backrest/). All of the repositories are encrypted with a strong key named after them.
 
-All of the backups are done in incremental snapshots in [Restic](https://restic.net/) repositories and hey are managed automatically with [Backrest](https://garethgeorge.github.io/backrest/). All of the repositories are encrypted with a strong key named after them.
+Backrest runs on Venti and stores repositories on the ext4 disk labeled `backup`, mounted at `/mnt/backup`. The disk is imperative (`disk.backup` in `hosts/venti/disko.nix` is commented out). The mount is `nofail`, but `backrest.service` requires `mnt-backup.mount`, so backups fail if the disk is missing.
 
 Besides the Backrest copies, at least once every 2 months you should back up the repositories to an off-site HDD.
 
@@ -24,7 +22,7 @@ This may change in time, but for now there are 3 main backed up repositories:
 
 
 ### hot-storage
-These are files that do not belong to Venti, but rather to my personal workstation or other devices. They would've been synced with Syncthing and contain just the essential documents from that device. The most notable path is `/srv/files/hot-storage`, where my laptop files are.
+These are files that do not belong to Venti, but rather to my personal workstation or other devices. They would've been synced with Syncthing and contain just the essential documents from that device. The most notable path is `/srv/files/hot-storage`, where my laptop files are. This does not back up Kazuha itself.
 
 Backs up:
 - /srv/files/
