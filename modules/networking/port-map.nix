@@ -41,5 +41,6 @@
     syncthing     = 8384;
     searxng       = 8888;
     backrest      = 9898;
+    syncthing-transfer = 22000;
   };
 }

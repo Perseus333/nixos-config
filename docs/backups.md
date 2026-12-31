@@ -1,6 +1,6 @@
 # Backups Setup
 
-Only Venti is backed up. Xiao is a stateless relay and is fully declared in this config. Kazuha is not covered by Backrest, so `/home/perseus` is unbacked; keep important files in `/srv/files/hot-storage` or copy them off-device manually.
+Only Venti is backed up. Xiao is a stateless relay and is fully declared in this config. Kazuha is not covered by Backrest directly; selected folders under `/home/perseus` (`Perseus`, `Documents`, `Downloads`, `Videos`, `.pi`, `nixos`, and `Pictures/Screenshots`) sync via Syncthing into `/srv/files/hot-storage` and `/srv/media/immich-ingest/ltp-screenshots`. The rest of `/home/perseus` is unbacked; keep other important files in `/srv/files/hot-storage` or copy them off-device manually.
 
 All of the backups are done in incremental snapshots in [Restic](https://restic.net/) repositories and they are managed automatically with [Backrest](https://garethgeorge.github.io/backrest/). All of the repositories are encrypted with a strong key named after them.
 

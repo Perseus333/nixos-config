@@ -32,6 +32,8 @@ in {
       { port = ports.ssh;   proto = "tcp"; }
       { port = ports.sftpgo-sftp;   proto = "tcp"; }
       { port = ports.sftpgo-webdav; proto = "tcp"; }
+      { port = ports.syncthing-transfer; proto = "tcp"; }
+      { port = ports.syncthing-transfer; proto = "udp"; }
     ];
   };
 }

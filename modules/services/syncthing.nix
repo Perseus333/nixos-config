@@ -47,12 +47,6 @@
           devices = [ "LTP" ];
           type = "receiveonly";
         };
-        # LTP Backup: Wallpapers
-        "ltp-wallpapers" = {
-          path = "/srv/media/immich-ingest/ltp-wallpapers";
-          devices = [ "LTP" ];
-          type = "receiveonly";
-        };
         # MBL Backup: Music
         "mbl-music" = {
           path = "/srv/media/harmonics";
