@@ -1,6 +1,7 @@
 import json
 import os
 import subprocess
+import sys
 import time
 import urllib.request
 
@@ -20,15 +21,15 @@ def nix_eval(attr, apply=None, raw=True):
 def scan(host):
     drv = nix_eval(f"nixosConfigurations.{host}.config.system.build.toplevel.drvPath")
     proc = subprocess.run(
-        ["vulnix", "--json", "--min-cvss", "7", drv],
+        ["vulnix", "--json", drv],
         capture_output=True,
         text=True,
     )
-    if proc.returncode not in (0, 2):
+    if proc.returncode not in (0, 2) or not proc.stdout.strip():
         raise RuntimeError(
             f"vulnix failed for {host} with exit {proc.returncode}: {proc.stderr.strip()}"
         )
-    packages = json.loads(proc.stdout) if proc.stdout.strip() else []
+    packages = json.loads(proc.stdout)
     lines = []
     for package in packages:
         scores = package.get("cvssv3_basescore", {})
@@ -96,6 +97,7 @@ def main():
     messages = []
     for host in hosts:
         lines = scan(host)
+        print(f"{host}: {len(lines)} vulnerable packages", file=sys.stderr)
         if lines:
             header = f"**{host}** — {len(lines)} vulnerable packages"
             messages.append(header + "\n" + "\n".join(lines))
