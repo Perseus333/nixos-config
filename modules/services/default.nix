@@ -15,5 +15,6 @@
     ./syncthing.nix
     ./vaultwarden.nix
     ./vikunja.nix
+    ./vulnix.nix
   ];
 }
