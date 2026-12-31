@@ -56,8 +56,6 @@
 
 V1.0 will be the first polished (and probably public) version of this repo. 
 
-- [ ] Bring back online
-- [ ] Remove old venti host key from .sops.yaml
 - [ ] Add docs for specific setups of services, particularly:
   - [ ] Forgejo
   - [ ] Backrest
@@ -65,11 +63,8 @@ V1.0 will be the first polished (and probably public) version of this repo.
   - [ ] Syncthing
   - [ ] SFTPGo
 - [ ] Fix ytdl-sub
-- [ ] Remove NixOS generation gist script
 - [ ] Make services create their own dirs in their configs
 - [ ] Add helpful comments in the config
-- [ ] Add TPM?? (I don't dare reboot)
-
 
 ## Extra To Do
 
@@ -77,8 +72,6 @@ A list of things to do in the server
 They may or may not be done
 In no particular order:
 
-- [ ] Add a README
-- [ ] Make cliets connect directly to Pandora if in the same network
 - [ ] Set Enodia in a separate VLAN
 - [ ] Transfer FreshRSS from Aether
 - [ ] Set up a podcast library
