@@ -51,7 +51,7 @@ Expected Size: 100~500 GB
 Backs up the configs and DBs of services and the essential state of the system. It includes slightly more than strictly necessary to avoid any form of data loss.
 
 Backs up:
-- /etc
+- /etc (including persisted `/etc/ssh` and `/etc/initrd`)
 - /home
 - /root
 - /srv/bak
@@ -61,6 +61,7 @@ Backs up:
 Excludes:
 
 - /var/lib/systemd/coredump
+- /home/non/nixos (restored checkouts can be stale; always switch from a current clone)
 
 When to back up: Nightly
 Preserve: 100 yearly; 3 monthly; 30 daily
@@ -186,7 +187,8 @@ venti-self-plan:
     "/var/log"
   ],
   "excludes": [
-    "/var/lib/systemd/coredump"
+    "/var/lib/systemd/coredump",
+    "/home/non/nixos"
   ],
   "iexcludes": [],
   "schedule": {

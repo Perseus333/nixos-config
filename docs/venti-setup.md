@@ -1,23 +1,24 @@
 # Venti Imperative Steps
 
-This guide will cover how to set up the Venti machine from different scenarios, from recovery to initial set up. The hardware is assumed to be the same (Beelink EQR5), as well as the disks. If that is not the case, figure out first how to modify the config to make it compatible the new machine/disks.
+This guide covers recovery and initial setup of Venti. The hardware is assumed to be the same (Beelink EQR5), as well as the disks. If that is not the case, figure out first how to modify the config to make it compatible with the new machine/disks.
 
-Before starting, you probably want to recover 2 files:
+Before starting, you need two things:
 
-1. Age key file already registered in `.sops.yaml` - This will unlock the secrets, otherwise they will need to be re-generated, that is outside of the scope of this guide.
+1. The age key registered in `.sops.yaml`. It is stored in the `venti-self` Restic repository at `var/lib/sops-nix/key.txt` and lives on Venti at `/persist/var/lib/sops-nix/key.txt`. Its public key must be listed in `.sops.yaml`; otherwise it needs to be re-derived, which is outside the scope of this guide.
 
-2. Service data: as of the current configuration, the data is backed up on the separate ext4 disk labeled `backup`, mounted at `/mnt/backup`. There should be at least 3 restic repositories; the ones that matter are `venti-self` and `media-venti`. The `venti-self` repository includes `/var/lib`, which contains `/var/lib/sops-nix/key.txt` (the live key on Venti is `/persist/var/lib/sops-nix/key.txt`). The public key listed there should be present in `.sops.yaml`. If you're me, you should also have the `kazuha` key somewhere in your workstation.
+2. The backup disk: a separate ext4 disk labeled `backup`, normally mounted at `/mnt/backup`. It contains the `venti-self`, `media-venti`, and `hot-storage` Restic repositories. If the disk is missing, recover it from the off-site HDD first.
 
+Never switch from a `~/nixos` checkout restored from the backup. It may be old or dirty. Always copy or clone the current repo and switch from that.
 
 ## Preparing the System
 
-Depending on the state of the machine, you may not be able to SSH into the server or even get a shell, in that case, booting live from a USB stick is recommended. This assumes that the backup disk has been preserved, if that is not the case, check if there's a backup in any of your HDDs. If you're setting up a new machine, read through these steps and decide which ones are relevant to your situation.
+If the machine cannot boot, boot a NixOS minimal USB image:
 
-1. Flash a USB stick with > 8 GB of storage with a NixOS minimal image and connect it to the server (powered off). Note that if you use Ventoy or similar tools it will probably not work, it needs to just have that OS.
+1. Flash a USB stick with > 8 GB of storage with a NixOS minimal image and connect it to the server (powered off). Ventoy and similar tools probably will not work; write the image directly.
 
-2. If you're on the Beelink EQR5, spam the F7 key in the keyboard to enter the BIOS, and set the USB port as the highest boot option. Then save changes and reboot.
+2. On the Beelink EQR5, spam F7 during boot, select the USB stick as the highest boot option, save, and reboot.
 
-3. After you power on the machine you should see the kernel boot log scroll by, and then get into a shell. It is advisable to get SSH access as soon as possible purely for convenience reasons. If you don't have an ethernet cable, connect to the network with the following command. If the interface is different, replace `wlp5s0` with whatever wireless interface `ip link` shows.
+3. After booting, get network access. If you do not have an Ethernet cable, connect to WiFi (replace `wlp5s0` with the interface shown by `ip link`):
 
 ```sh
 wpa_passphrase "SSID" "PASSWORD" | sudo tee /etc/wpa_supplicant.conf
@@ -25,7 +26,7 @@ sudo wpa_supplicant -B -i wlp5s0 -c /etc/wpa_supplicant.conf
 sudo dhcpcd
 ```
 
-4. Enable SSH, and get your IP address with:
+4. Enable SSH and find the IP address:
 
 ```sh
 sudo passwd nixos
@@ -33,133 +34,268 @@ sudo systemctl enable --now sshd
 ip addr
 ```
 
-If you encounter a key mismatch, remove the key by editing `~/.ssh/known_hosts` or by running:
+If the host key changed, remove the old entry:
 
 ```sh
-ssh-keygen -f ".ssh/known_hosts" -R "SSH_ADDRESS"
+ssh-keygen -f ~/.ssh/known_hosts -R "SSH_ADDRESS"
 ```
 
-5. From now on, you may run the following steps from your local machine after you SSH into the live environment. Since LUKS is enabled on the main partition, you will need to decrypt it before mounting it. First, identify the blocks with:
-
-```sh
-lsblk
-```
-
-The main disk is the NVMe containing the `cryptsystem` LUKS container and `rpool` ZFS pool, with the ESP mounted at `/boot`. The backup disk is the separate disk with the ext4 filesystem labeled `backup`. Disk names and sizes may vary:
+5. From here you can work over SSH in the live environment. Identify the disks:
 
 ```sh
 lsblk -o NAME,SIZE,FSTYPE,LABEL,MOUNTPOINTS
 ```
 
-The backup disk is not managed by disko (`disk.backup` in `hosts/venti/disko.nix` is commented out).
+The main disk is the NVMe containing the `cryptsystem` LUKS container and the `rpool` ZFS pool. The ESP is mounted at `/boot`. The backup disk is the separate ext4 disk labeled `backup`; it is not managed by `disko` (`disk.backup` in `hosts/venti/disko.nix` is commented out).
 
-This is a fork in the road; depending on your situation skip to any of the following headings:
+Choose one path:
 
-- [Recovering the main partition](#recovering-the-main-partition)
-- [Recovering the backup partition](#recovering-the-backup-partition)
-- [Installing the config](#installing-the-config)
-
+- [Recovering the main partition](#recovering-the-main-partition) if the LUKS passphrase still works.
+- [Fresh install and restore from backup](#fresh-install-and-restore-from-backup) if you are wiping the main disk.
 
 ## Recovering the main partition
 
-1. For this step you will need the LUKS password, hopefully you have it saved somewhere :) In the example above (this may change) MAIN partition would be `nvme0n1p2`.
+This path preserves the existing main disk. If the LUKS passphrase does not work, skip to the fresh install section.
+
+1. Identify the main partition from `lsblk`. It is usually `nvme0n1p2`:
 
 ```sh
 sudo cryptsetup luksOpen /dev/MAIN_PARTITION cryptsystem
 ```
 
-2. Try mounting the main ZFS pool (root pool).
+2. Import and mount the ZFS pool:
 
 ```sh
-zpool import -f -R /mnt rpool
+sudo zpool import -R /mnt rpool
+sudo zfs mount -a
+```
+
+3. Mount the ESP and check the result:
+
+```sh
+sudo mkdir -p /mnt/boot
+sudo mount -o fmask=0077,dmask=0077 /dev/disk/by-id/nvme-CT1000P3PSSD8_25154F4155D1-part1 /mnt/boot
+findmnt -R /mnt
 zfs list
 ```
 
-3. You are now able to modify the partition and apply the changes. 
+You can now modify the system and apply the config.
 
 ## Recovering the backup partition
 
-The backups are split into several Restic repositories, each encrypted with their own password. 
+The backups are split into Restic repositories encrypted with their own passwords. You need the passwords for the repositories you restore.
 
-1. Install any necessary tools. From previous incidents, these are the most common:
-
-```sh
-nix-env -iA nixos.restic
-```
-
-2. Mount the backup disk, and inspect its contents:
+1. Mount the backup disk and confirm the repositories:
 
 ```sh
-mkdir -p /mnt-bak
+sudo mkdir -p /mnt-bak
 sudo mount /dev/disk/by-label/backup /mnt-bak
-sudo ls /mnt-bak
+sudo ls -la /mnt-bak
 ```
 
-You should at least see these 3 directories (unless it has been changed in the future):
+You should see:
 
-```txt
-drwxr-x--- 7 backrest backrest  4096 Jan 10 13:10 hot-storage
-drwxr-x--- 7 backrest backrest  4096 Jan 10 13:10 media-venti
-drwxr-x--- 7 backrest backrest  4096 Jan 10 13:10 venti-self
+```text
+hot-storage
+media-venti
+venti-self
 ```
 
-|Repository      | Use                                                   |
-|----------------|-------------------------------------------------------|
-|`hot-storage`   |Relevant but lightweight userfiles from my workstation |
-|`media-venti`   |`/srv/media` backup. Heavy files synced in venti       |
-|`venti-self`    |Persistent directories from venti, configs, DBs, etc.  |
+| Repository | Use |
+|---|---|
+| `hot-storage` | Lightweight files from the workstation (`/srv/files`) |
+| `media-venti` | `/srv/media` backup |
+| `venti-self` | Persistent state, configs, databases, `/home`, `/var/lib`, etc. |
 
-3. You may recover the necessary repositories with:
+2. Get `restic` into a root shell (run the remaining commands from that root shell, without `sudo`):
 
 ```sh
-mkdir ~/bak
-sudo restic -r /mnt-bak/REPOSITORY_NAME restore latest --target ~/bak
+sudo nix shell nixpkgs#restic -c bash
 ```
 
-4. Then copy any files from there into the necessary folders. One of the ones that you may want to copy initially will be the age key for the SOPS, so you may run:
+3. Verify the repositories **before** wiping anything. This prompts for each repository password:
 
 ```sh
-sudo mkdir -p /mnt/persist/var/lib/sops-nix/
-sudo cp ~/bak/venti-self/var/lib/sops-nix/key.txt /mnt/persist/var/lib/sops-nix/
-sudo chmod 400 /mnt/persist/var/lib/sops-nix/key.txt
-sudo chmod 700 /mnt/persist/var/lib/sops-nix/
-sudo chown -R root:root /mnt/persist/var/lib/sops-nix/
+for repo in venti-self media-venti hot-storage; do
+  echo "=== $repo ==="
+  restic -r /mnt-bak/$repo snapshots --latest 2
+  restic -r /mnt-bak/$repo stats
+  restic -r /mnt-bak/$repo check --read-data-subset=1%
+done
 ```
 
-## Installing the Config
-
-
-1. `hosts/venti/disko.nix` formats and mounts the main system disk only. On a fresh install, format and mount it:
-```sh
-sudo nix --experimental-features "nix-command flakes" run github:nix-community/disko -- --mode destroy,format,mount --flake .#venti
-```
-
-The backup disk is imperative and must be an ext4 filesystem labeled `backup`, mounted at `/mnt/backup` (see `modules/services/backrest.nix`). On a fresh backup disk:
-```sh
-sudo mkfs.ext4 -L backup /dev/BACKUP_BLOCK
-```
-
-2. After that step, it is assumed that you have gone through the previous section, or that you have an age key which has a public key listed in `.sops.yaml` already in `/persist/var/lib/sops-nix/key.txt`.
-
-3. Generate the initrd and host SSH keys
+4. Confirm the backupped age key exists (do not print its contents):
 
 ```sh
-sudo mkdir -p /mnt/persist/etc/initrd/ssh
-sudo mkdir -p /mnt/persist/etc/ssh
-
-sudo ssh-keygen -t ed25519 -f /mnt/persist/etc/initrd/ssh/initrd_ed25519_key -N ""
-sudo ssh-keygen -t ed25519 -f /mnt/persist/etc/ssh/ssh_host_ed25519_key -N ""
+restic -r /mnt-bak/venti-self ls latest /var/lib/sops-nix
 ```
 
-4. Build the NixOS system:
+Stop if any repository fails to open/check or is missing recent snapshots.
 
-```ssh
+## Fresh install and restore from backup
+
+This path destroys the main disk and restores data from the backup disk. The backup disk is not touched.
+
+### 1. Put the current flake on the live system
+
+Copy the current repo from your workstation to the live system, or clone it if the remote is reachable. Do not use a `nixos` checkout restored from backup. For example, from kazuha:
+
+```sh
+tar -C ~/nixos --exclude=.git -cf - . |
+  ssh nixos@<LIVE_IP> 'mkdir -p /tmp/nixos && tar -C /tmp/nixos -xf -'
+```
+
+Then on the live system:
+
+```sh
+cd /tmp/nixos
+```
+
+### 2. Format and mount the main disk
+
+`hosts/venti/disko.nix` targets only the main NVMe by its ID. `disko` will prompt twice for the **new** LUKS passphrase.
+
+```sh
+sudo nix --experimental-features "nix-command flakes" run github:nix-community/disko -- \
+  --mode destroy,format,mount --flake .#venti
+```
+
+The backup disk must stay mounted at `/mnt-bak`.
+
+### 3. Verify the new mounts
+
+```sh
+findmnt -R /mnt
+```
+
+`/mnt/home`, `/mnt/srv`, `/mnt/persist`, `/mnt/nix`, and `/mnt/boot` must be mounted separately. Do not restore data if `/mnt/home`, `/mnt/srv`, or `/mnt/persist` is not its own mount.
+
+### 4. Restore the data
+
+Each restore uses `--verify`, which checks the restored file contents against the snapshot.
+
+From the root shell where `restic` is available:
+
+```sh
+restic -r /mnt-bak/venti-self restore latest --target /mnt \
+  --include /home --include /srv/bak --include /root --verify
+
+restic -r /mnt-bak/venti-self restore latest --target /mnt/persist \
+  --include /var/lib --include /var/log \
+  --include /etc/ssh \
+  --include /etc/initrd \
+  --include /etc/NetworkManager/system-connections \
+  --include /etc/machine-id --verify
+
+restic -r /mnt-bak/media-venti restore latest --target /mnt --verify
+restic -r /mnt-bak/hot-storage restore latest --target /mnt --verify
+```
+
+Restore mapping:
+
+| Backup path | New system path |
+|---|---|
+| `/srv/media` | `/mnt/srv/media` |
+| `/srv/files` | `/mnt/srv/files` |
+| `/home` | `/mnt/home` |
+| `/srv/bak` | `/mnt/srv/bak` |
+| `/root` | `/mnt/root` (ephemeral; move anything important before reboot) |
+| `/var/lib` | `/mnt/persist/var/lib` |
+| `/var/log` | `/mnt/persist/var/log` |
+| `/etc/ssh`, `/etc/initrd`, `/etc/NetworkManager/system-connections`, `/etc/machine-id` | `/mnt/persist/etc/...` |
+
+If the backup predates `/etc/initrd` being persisted, that include restores nothing; the initrd key is generated in a later step.
+
+### 5. Restore and check the age key
+
+`/mnt/persist/var/lib/sops-nix/key.txt` must exist, be non-empty, and match a venti recipient in `.sops.yaml`:
+
+```sh
+stat -c '%a %U:%G %s %n' /mnt/persist/var/lib/sops-nix/key.txt
+```
+
+Expected: `400 root:root`, non-zero size. Fix permissions if needed:
+
+```sh
+chown root:root /mnt/persist/var/lib/sops-nix/key.txt
+chmod 400 /mnt/persist/var/lib/sops-nix/key.txt
+chmod 700 /mnt/persist/var/lib/sops-nix
+```
+
+To check the public recipient without printing the private key:
+
+```sh
+nix shell nixpkgs#age -c age-keygen -y /mnt/persist/var/lib/sops-nix/key.txt
+```
+
+It must match one of the venti recipients in `.sops.yaml`.
+
+### 6. Verify the restored data
+
+```sh
+ls -la /mnt/persist/var/lib/sops-nix /mnt/persist/etc/ssh \
+  /mnt/persist/etc/NetworkManager/system-connections
+ls -la /mnt/srv/media /mnt/srv/files /mnt/home
+du -sh /mnt/srv/media /mnt/srv/files /mnt/home /mnt/srv/bak /mnt/persist/var/lib
+```
+
+`/mnt/root` is on the ephemeral root dataset and is wiped on boot. Move anything important from `/mnt/root` to `/mnt/persist`, `/mnt/srv/files`, or `/mnt/home` now.
+
+### 7. Generate missing SSH keys
+
+Restoring `/etc/ssh` and `/etc/initrd` normally provides the host keys. Generate the initrd key (and host key if missing):
+
+```sh
+srcdir=/mnt/persist
+mkdir -p $srcdir/etc/initrd/ssh $srcdir/etc/ssh
+
+[ -f $srcdir/etc/initrd/ssh/initrd_ed25519_key ] || \
+  ssh-keygen -t ed25519 -f $srcdir/etc/initrd/ssh/initrd_ed25519_key -N ""
+
+[ -f $srcdir/etc/ssh/ssh_host_ed25519_key ] || \
+  ssh-keygen -t ed25519 -f $srcdir/etc/ssh/ssh_host_ed25519_key -N ""
+```
+
+### 8. Install NixOS
+
+```sh
 sudo nixos-install --flake .#venti --no-root-passwd
 ```
 
-5. Cleanup and power off the server, then when powering it back it, you should land inside it
+The activation step must finish without `setupSecrets`/`setupSecretsForUsers` failures. Missing `/etc/ssh/ssh_host_*` warnings during the chroot are harmless because `/etc/ssh` comes from `/persist/etc/ssh` on boot; `setupSecrets` failures are not harmless.
 
-```
-sudo umount -R /mnt
+### 9. Clean up and reboot
+
+```sh
+sync
+swapoff -a || true
+umount /mnt-bak || true
+umount -R /mnt
+zpool export rpool
 poweroff
 ```
+
+Remove the live USB before booting.
+
+## Post-boot verification
+
+Unlock with the new LUKS passphrase (or use initrd SSH on port 2222 over wired Ethernet), then check:
+
+```sh
+findmnt /mnt/backup
+ls -la /srv/media /srv/files /home /persist/var/lib/sops-nix
+du -sh /srv/media /srv/files /home /persist/var/lib
+systemctl --failed
+dig +short @::1 home.perseuslynx.dev
+```
+
+After boot, replace any restored `~/nixos` checkout with a fresh copy/clone before running `switch-nixos`; the restored repo may be stale.
+
+If the ACME certificate expired while Venti was down, run:
+
+```sh
+sudo systemctl start acme-order-renew-perseuslynx.dev.service
+sudo journalctl -u acme-order-renew-perseuslynx.dev.service -f
+```
+
+and verify with `curl -sSI https://home.perseuslynx.dev | head`.

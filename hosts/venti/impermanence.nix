@@ -22,6 +22,7 @@
       "/var/lib"
       "/var/log"
       "/etc/ssh"
+      "/etc/initrd"
       "/etc/NetworkManager/system-connections"
     ];
     files = [
