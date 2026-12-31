@@ -21,7 +21,6 @@
     impermanence.url = "github:nix-community/impermanence";
     nix-minecraft.url = "github:Infinidoge/nix-minecraft";
     deploy-rs.url = "github:serokell/deploy-rs";
-    aint.url = "github:Perseus333/aint";
     ivanti-secure-access = {
       url = "github:Perseus333/ivanti-secure-access";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -51,7 +50,6 @@
       deploy-rs,
       disko,
       impermanence,
-      aint,
       helium-browser,
       lanzaboote,
       ...
@@ -112,7 +110,6 @@
         modules = [
           ./tests/venti-vm
           (nixpkgs + "/nixos/modules/virtualisation/qemu-vm.nix")
-          aint.nixosModules.default
         ];
       };
 
@@ -126,7 +123,6 @@
         nodes.machine = {
           imports = [
             ./tests/venti-vm
-            aint.nixosModules.default
           ];
         };
         testScript = builtins.readFile ./tests/venti-vm/test.py;
@@ -150,7 +146,6 @@
             { nixpkgs.overlays = [ nix-minecraft.overlay ]; }
             disko.nixosModules.disko
             impermanence.nixosModules.impermanence
-            aint.nixosModules.default
           ];
         };
 
@@ -185,7 +180,9 @@
         let
           docs = nixpkgs.lib.nixosSystem {
             inherit system;
-            specialArgs = { secrets = "${self}/secrets"; };
+            specialArgs = {
+              secrets = "${self}/secrets";
+            };
             modules = [
               sops-nix.nixosModules.sops
               ./modules/base/gen-docs.nix
