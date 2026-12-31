@@ -181,7 +181,9 @@ in
       "d /var/lib/radicale 0700 radicale radicale - -"
     ];
 
-    systemd.services.vulnix.serviceConfig.ExecStart = lib.mkForce "${pkgs.coreutils}/bin/true";
+    systemd.services.vulnix.path = lib.mkForce [
+      (pkgs.writeShellScriptBin "nix" ''echo '[]' '')
+    ];
 
     system.activationScripts.ventiVmSecrets.text = lib.concatStringsSep "\n" (
       [ ''

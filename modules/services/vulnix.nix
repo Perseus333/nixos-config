@@ -26,7 +26,7 @@ in
       Type = "oneshot";
       StateDirectory = "vulnix";
       LoadCredential = "discord-webhook:${config.sops.secrets."vulnix-discord-webhook".path}";
-      ExecStart = "${report}/bin/vulnix-report";
+      ExecStart = "${report}";
     };
   };
 

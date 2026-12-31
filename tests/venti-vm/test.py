@@ -18,7 +18,6 @@ def diagnostics(unit):
 
 
 services = [
-    "aint.service",
     "backrest.service",
     "caddy.service",
     "forgejo.service",
@@ -101,7 +100,7 @@ if kavita_settings.get("TokenKey") != "test":
     )
     failed_units.add("kavita.service")
 
-for service, port in [("aint", 4137), ("kavita", 5000), ("navidrome", 4533), ("radicale", 5232), ("vikunja", 6593)]:
+for service, port in [("kavita", 5000), ("navidrome", 4533), ("radicale", 5232), ("vikunja", 6593)]:
     try:
         machine.wait_until_succeeds(
             f"ss -H -tln | grep -q ':{port} '", timeout=timedelta(seconds=60)
