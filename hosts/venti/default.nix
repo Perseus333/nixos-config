@@ -24,7 +24,6 @@
   networking = {
     hostName = "venti";
     hostId = "e281e2d1";
-    wireless.enable = true;
   };
 
   # Simple security logs

@@ -7,52 +7,54 @@ let
     "wifi-ssid-2" "wifi-psk-2"
     "wifi-ssid-3" "wifi-psk-3"
   ];
+  wifiProfile = n: {
+    connection = {
+      id = "network${toString n}";
+      type = "wifi";
+      autoconnect = true;
+      permissions = "";
+    };
+    wifi = {
+      mode = "infrastructure";
+      ssid = "$WIFI_SSID_${toString n}";
+    };
+    wifi-security = {
+      key-mgmt = "wpa-psk";
+      psk = "$WIFI_PSK_${toString n}";
+    };
+    ipv4.method = "auto";
+    ipv6.method = "auto";
+  };
 in
 {
   sops.secrets = lib.genAttrs secretNames (name: {
     sopsFile = wifiSecretsFile;
   });
 
-  sops.templates."wireless-secrets" = {
+  sops.templates."wireless-nm-env" = {
     content = ''
-      ssid_1=${config.sops.placeholder.wifi-ssid-1}
-      psk_1=${config.sops.placeholder.wifi-psk-1}
-      ssid_2=${config.sops.placeholder.wifi-ssid-2}
-      psk_2=${config.sops.placeholder.wifi-psk-2}
-      ssid_3=${config.sops.placeholder.wifi-ssid-3}
-      psk_3=${config.sops.placeholder.wifi-psk-3}
-   '';
-    restartUnits = [ "wpa_supplicant.service" ];
+      WIFI_SSID_1=${config.sops.placeholder.wifi-ssid-1}
+      WIFI_PSK_1=${config.sops.placeholder.wifi-psk-1}
+      WIFI_SSID_2=${config.sops.placeholder.wifi-ssid-2}
+      WIFI_PSK_2=${config.sops.placeholder.wifi-psk-2}
+      WIFI_SSID_3=${config.sops.placeholder.wifi-ssid-3}
+      WIFI_PSK_3=${config.sops.placeholder.wifi-psk-3}
+    '';
+    restartUnits = [ "NetworkManager-ensure-profiles.service" ];
   };
 
-  networking = {
-    wireless = {
-      secretsFile = config.sops.templates."wireless-secrets".path;
-      networks = {
-        "network1" = {
-          ssid = "ext:ssid_1";
-          pskRaw = "ext:psk_1";
-        };
-        "network2" = {
-          ssid = "ext:ssid_2";
-          pskRaw = "ext:psk_2";
-        };
-        "network3" = {
-          ssid = "ext:ssid_3";
-          pskRaw = "ext:psk_3";
-        };
+  networking.networkmanager = {
+    enable = true;
+    ensureProfiles = {
+      environmentFiles = [ config.sops.templates."wireless-nm-env".path ];
+      profiles = {
+        network1 = wifiProfile 1;
+        network2 = wifiProfile 2;
+        network3 = wifiProfile 3;
       };
     };
-    useDHCP = true;
   };
 
-  # TODO: set the interface as an option
-  systemd.services.wpa_supplicant = {
-    after = [ "sys-subsystem-net-devices-wlp5s0.device" ];
-    bindsTo = [ "sys-subsystem-net-devices-wlp5s0.device" ];
-    unitConfig.RequiresMountsFor = [ "/run/secrets/rendered" ];
-  };
-  
   # required by syncthing
   boot.kernel.sysctl = {
     "net.core.rmem_max" = 7340032;

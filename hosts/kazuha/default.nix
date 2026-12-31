@@ -6,6 +6,7 @@
     ./wireguard.nix
     ../../modules/base
     ../../modules/client
+    ../../modules/networking/wireless.nix
   ];
 
   networking.hostName = "kazuha";

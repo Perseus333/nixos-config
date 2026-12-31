@@ -51,5 +51,7 @@ creation_rules:
       - age:
         - *venti_3755_v2
         - *venti_4022_v2
+        - *kazuha_3755_v2
+        - *kazuha_4022_v2
         - *global_3755_v2
         - *global_4022_v2
