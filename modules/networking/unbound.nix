@@ -6,12 +6,14 @@
       server = {
         interface = [
           "0.0.0.0"
+          "::1"
         ];
 
         port = 53;
 
         access-control = [
           "127.0.0.1/32 allow"
+          "::1/128 allow"
           "10.8.0.0/24 allow"
           "192.168.0.0/16 allow"
         ];
@@ -28,7 +30,6 @@
         ignore-cd-flag = true;
         harden-large-queries = true;
         answer-cookie = true;
-        do-ip6 = false;
 
         use-caps-for-id = true;
         deny-any = true;
