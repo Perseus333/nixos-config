@@ -2,6 +2,7 @@
 
 {
   boot = {
+    initrd.luks.devices.cryptsystem.crypttabExtraOpts = [ "tpm2-device=auto" ];
     loader = {
       systemd-boot.enable = true;
       efi.canTouchEfiVariables = true;

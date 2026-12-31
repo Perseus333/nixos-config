@@ -277,6 +277,47 @@ poweroff
 
 Remove the live USB before booting.
 
+## TPM2 auto-unlock
+
+Venti uses TPM2-only auto-unlock for the main LUKS disk. No PIN is enrolled and no PIN should ever be requested. The passphrase keyslot and initrd SSH unlock remain as recovery paths.
+
+1. Confirm a TPM 2.0 device is available (enable AMD fTPM in BIOS if it is missing):
+
+```sh
+sudo systemd-cryptenroll --tpm2-device=list
+```
+
+2. Enroll the TPM keyslot while the LUKS passphrase still works:
+
+```sh
+sudo systemd-cryptenroll \
+  --tpm2-device=auto \
+  --tpm2-pcrs=7 \
+  --tpm2-with-pin=no \
+  /dev/disk/by-partlabel/disk-system-luks-system
+```
+
+3. Confirm both the passphrase keyslot and the TPM token exist:
+
+```sh
+sudo cryptsetup luksDump /dev/disk/by-partlabel/disk-system-luks-system
+```
+
+4. Apply the config with `switch-nixos` and reboot. If TPM unseal succeeds, the disk unlocks without SSH or a passphrase.
+
+PCR 7 reflects the Secure Boot/firmware policy. If a firmware update, BIOS setting change, TPM clear, or other policy change makes unseal fail, the boot falls back to the LUKS passphrase prompt (still no PIN). After unlocking, re-enroll the TPM token:
+
+```sh
+sudo systemd-cryptenroll \
+  --wipe-slot=tpm2 \
+  --tpm2-device=auto \
+  --tpm2-pcrs=7 \
+  --tpm2-with-pin=no \
+  /dev/disk/by-partlabel/disk-system-luks-system
+```
+
+Do not remove the passphrase keyslot or the initrd SSH access.
+
 ## Post-boot verification
 
 Unlock with the new LUKS passphrase (or use initrd SSH on port 2222 over wired Ethernet), then check:
