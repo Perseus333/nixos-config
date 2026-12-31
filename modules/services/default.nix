@@ -2,7 +2,6 @@
 {
   # Eventually replace with custom cfg
   imports = [
-    ./aint.nix
     ./backrest.nix
     ./forgejo.nix
     ./glance.nix
