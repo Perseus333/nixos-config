@@ -1,5 +1,10 @@
 # modules/services/glance.nix
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 let
   cssFile = pkgs.writeText "glance-custom.css" ''
@@ -61,21 +66,76 @@ in
                   cache = "1m";
                   hide-header = true;
                   sites = [
-                    { title = "Vaultwarden"; url = "https://vault.perseuslynx.dev/";        icon = "si:vaultwarden"; }
-                    { title = "Radicale";    url = "https://cal.perseuslynx.dev/.web/";     icon = "sh:radicale-light"; }
-                    { title = "Syncthing";   url = "https://sync.perseuslynx.dev/";         icon = "si:syncthing"; }
-                    { title = "Backrest";    url = "https://bak.perseuslynx.dev/";          icon = "sh:backrest-light"; }
-                    { title = "AIn't";       url = "https://ai.perseuslynx.dev/";           icon = "sh:grok-light"; }
-                    { title = "SFTPGo";      url = "https://files.perseuslynx.dev/";        icon = "sh:sftpgo-light"; }
-                    { title = "Jellyfin";    url = "https://media.perseuslynx.dev/";        icon = "sh:jellyfin-light"; }
-                    { title = "Forgejo";     url = "https://git.perseuslynx.dev/";          icon = "sh:forgejo-light"; }
-                    { title = "SearXNG";     url = "https://search.perseuslynx.dev/";       icon = "sh:searxng-light"; }
-                    { title = "Glance";      url = "https://home.perseuslynx.dev/";         icon = "sh:glance-light"; }
-                    { title = "Website";     url = "https://perseuslynx.dev/";              icon = "sh:github-light"; }
-                    { title = "Immich";      url = "https://img.perseuslynx.dev/";          icon = "sh:immich-light"; }
-                    { title = "Navidrome";   url = "https://music.perseuslynx.dev/";        icon = "sh:navidrome-light"; }
-                    { title = "Kavita";      url = "https://books.perseuslynx.dev/";        icon = "sh:kavita-light"; }
-                    { title = "Vikunja";     url = "https://todo.perseuslynx.dev/";         icon = "sh:vikunja-light"; }
+                    {
+                      title = "Vaultwarden";
+                      url = "https://vault.perseuslynx.dev/";
+                      icon = "si:vaultwarden";
+                    }
+                    {
+                      title = "Radicale";
+                      url = "https://cal.perseuslynx.dev/.web/";
+                      icon = "sh:radicale-light";
+                    }
+                    {
+                      title = "Syncthing";
+                      url = "https://sync.perseuslynx.dev/";
+                      icon = "si:syncthing";
+                    }
+                    {
+                      title = "Backrest";
+                      url = "https://bak.perseuslynx.dev/";
+                      icon = "sh:backrest-light";
+                    }
+                    {
+                      title = "SFTPGo";
+                      url = "https://files.perseuslynx.dev/";
+                      icon = "sh:sftpgo-light";
+                    }
+                    {
+                      title = "Jellyfin";
+                      url = "https://media.perseuslynx.dev/";
+                      icon = "sh:jellyfin-light";
+                    }
+                    {
+                      title = "Forgejo";
+                      url = "https://git.perseuslynx.dev/";
+                      icon = "sh:forgejo-light";
+                    }
+                    {
+                      title = "SearXNG";
+                      url = "https://search.perseuslynx.dev/";
+                      icon = "sh:searxng-light";
+                    }
+                    {
+                      title = "Glance";
+                      url = "https://home.perseuslynx.dev/";
+                      icon = "sh:glance-light";
+                    }
+                    {
+                      title = "Website";
+                      url = "https://perseuslynx.dev/";
+                      icon = "sh:github-light";
+                    }
+                    {
+                      title = "Immich";
+                      url = "https://img.perseuslynx.dev/";
+                      icon = "sh:immich-light";
+                    }
+                    {
+                      title = "Navidrome";
+                      url = "https://music.perseuslynx.dev/";
+                      icon = "sh:navidrome-light";
+                    }
+                    {
+                      title = "Kavita";
+                      url = "https://books.perseuslynx.dev/";
+                      icon = "sh:kavita-light";
+                    }
+                    {
+                      title = "Vikunja";
+                      url = "https://todo.perseuslynx.dev/";
+                      icon = "sh:vikunja-light";
+                    }
                   ];
                 }
               ];
@@ -95,13 +155,34 @@ in
                   max-columns = 5;
                   widgets = [
                     { type = "hacker-news"; }
-                    { type = "reddit"; subreddit = "philosophy"; }
-                    { type = "reddit"; subreddit = "AskPhilosophy"; }
-                    { type = "reddit"; subreddit = "slatestar-codex"; }
-                    { type = "reddit"; subreddit = "AskEconomics"; }
-                    { type = "reddit"; subreddit = "selfhosted"; }
-                    { type = "reddit"; subreddit = "Linux"; }
-                    { type = "reddit"; subreddit = "ErgoMechKeyboards"; }
+                    {
+                      type = "reddit";
+                      subreddit = "philosophy";
+                    }
+                    {
+                      type = "reddit";
+                      subreddit = "AskPhilosophy";
+                    }
+                    {
+                      type = "reddit";
+                      subreddit = "slatestar-codex";
+                    }
+                    {
+                      type = "reddit";
+                      subreddit = "AskEconomics";
+                    }
+                    {
+                      type = "reddit";
+                      subreddit = "selfhosted";
+                    }
+                    {
+                      type = "reddit";
+                      subreddit = "Linux";
+                    }
+                    {
+                      type = "reddit";
+                      subreddit = "ErgoMechKeyboards";
+                    }
                   ];
                 }
               ];
