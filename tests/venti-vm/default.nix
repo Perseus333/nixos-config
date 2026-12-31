@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ config, lib, pkgs, ... }:
 
 let
   secretValue = name:
@@ -180,6 +180,8 @@ in
       "f /var/lib/vaultwarden/vm-test-backup 0600 vaultwarden vaultwarden - test-backup"
       "d /var/lib/radicale 0700 radicale radicale - -"
     ];
+
+    systemd.services.vulnix.serviceConfig.ExecStart = lib.mkForce "${pkgs.coreutils}/bin/true";
 
     system.activationScripts.ventiVmSecrets.text = lib.concatStringsSep "\n" (
       [ ''

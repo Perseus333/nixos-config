@@ -24,7 +24,7 @@
     # unbound               = [ "lowPortBinding" ];
     vaultwarden             = [ ];
     vikunja                 = [ "stateless" "usesNspawn" ];
-    vulnix                  = [ "stateless" "needsInternet" ];
+    vulnix                  = [ "stateless" "needsInternet" "usesNspawn" ];
     # wireguard             = [ "netAdmin" ];
   };
 }

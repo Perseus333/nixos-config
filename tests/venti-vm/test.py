@@ -62,6 +62,12 @@ except Exception as error:
     failures.append(f"backup-vaultwarden.service: {error}")
     failed_units.add("backup-vaultwarden.service")
 
+try:
+    machine.succeed("systemctl start vulnix.service")
+except Exception as error:
+    failures.append(f"vulnix.service: {error}")
+    failed_units.add("vulnix.service")
+
 load_state = machine.succeed(
     "systemctl show -p LoadState --value unbound-blocklist-update.service"
 ).strip()
