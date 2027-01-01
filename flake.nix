@@ -37,6 +37,10 @@
       url = "github:Perseus333/lad";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    vulnix-report = {
+      url = "github:Perseus333/vulnix-report";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
