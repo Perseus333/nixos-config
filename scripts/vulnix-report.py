@@ -1,7 +1,9 @@
 import json
 import os
+import re
 import subprocess
 import sys
+import textwrap
 import time
 import urllib.request
 
@@ -18,7 +20,44 @@ def nix_eval(attr, apply=None, raw=True):
     return subprocess.run(cmd, check=True, capture_output=True, text=True).stdout
 
 
-def scan(host):
+def running_system():
+    for path in ("/nix/var/nix/profiles/system", "/run/current-system"):
+        resolved = os.path.realpath(path)
+        if resolved.startswith("/nix/store/"):
+            return resolved
+    with open("/proc/self/mountinfo", encoding="utf-8") as mountinfo:
+        for line in mountinfo:
+            try:
+                left, _ = line.split(" - ", 1)
+            except ValueError:
+                continue
+            fields = left.split()
+            if len(fields) >= 5 and fields[4] == "/run/current-system":
+                match = re.search(r"(/nix/store/[^/]+)$", fields[3])
+                if match:
+                    return match.group(1)
+    raise RuntimeError("cannot resolve running system")
+
+
+def runtime_derivers():
+    system = running_system()
+    data = json.loads(
+        subprocess.run(
+            ["nix", "path-info", "-r", "--json", system],
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout
+    )
+    infos = data.values() if isinstance(data, dict) else data
+    return {
+        info["deriver"]
+        for info in infos
+        if info.get("deriver") and info["deriver"].endswith(".drv")
+    }
+
+
+def scan(host, allowed):
     drv = nix_eval(f"nixosConfigurations.{host}.config.system.build.toplevel.drvPath")
     proc = subprocess.run(
         ["vulnix", "--json", drv],
@@ -30,38 +69,69 @@ def scan(host):
             f"vulnix failed for {host} with exit {proc.returncode}: {proc.stderr.strip()}"
         )
     packages = json.loads(proc.stdout)
-    lines = []
+    findings = []
     for package in packages:
-        scores = package.get("cvssv3_basescore", {})
-        cves = [
-            cve
-            for cve in package.get("affected_by", [])
-            if (scores.get(cve) or 0) >= 7.0
-        ]
-        if not cves:
+        if package.get("derivation") not in allowed:
             continue
-        cves.sort(key=lambda cve: (-scores[cve], cve))
-        details = ", ".join(
-            f"{cve} ({'CRITICAL' if scores[cve] >= 9 else 'HIGH'} {scores[cve]})"
-            for cve in cves
-        )
-        lines.append(f"{package['name']}: {details}")
-    return lines
+        scores = package.get("cvssv3_basescore", {})
+        descriptions = package.get("description", {})
+        cves = {}
+        for cve in package.get("affected_by", []):
+            score = scores.get(cve) or 0
+            if score >= 7.0:
+                cves[cve] = (score, descriptions.get(cve, ""))
+        if cves:
+            findings.append((package, cves))
+    return findings
 
 
-def chunks(text):
-    lines = text.splitlines()
+def severity(score):
+    return "CRITICAL" if score >= 9 else "HIGH"
+
+
+def format_blocks(packages):
+    ordered = sorted(
+        packages.items(),
+        key=lambda item: (
+            -max(score for score, _ in item[1]["cves"].values()),
+            item[0].lower(),
+        ),
+    )
+    blocks = []
+    for name, data in ordered:
+        versions = ", ".join(sorted(data["versions"]))
+        max_score = max(score for score, _ in data["cves"].values())
+        lines = [
+            f"**{name}** {versions} — {severity(max_score)} {max_score}".replace("  ", " ")
+        ]
+        for cve, (score, description) in sorted(
+            data["cves"].items(), key=lambda item: (-item[1][0], item[0])
+        ):
+            text = f"- {cve} ({severity(score)} {score}): {description}".strip()
+            lines.extend(textwrap.wrap(text, width=180, subsequent_indent="  "))
+        blocks.append("\n".join(lines))
+    return blocks
+
+
+def chunks(blocks):
+    if not blocks:
+        return
     current = []
     size = 0
-    for line in lines:
-        if len(line) > LIMIT:
-            line = line[: LIMIT - 1] + "…"
+    for line in "\n\n".join(blocks).split("\n"):
         if current and size + 1 + len(line) > LIMIT:
             yield "\n".join(current)
             current = []
             size = 0
+        while len(line) > LIMIT:
+            if current:
+                yield "\n".join(current)
+                current = []
+                size = 0
+            yield line[:LIMIT]
+            line = line[LIMIT:]
         current.append(line)
-        size += len(line) + (1 if len(current) > 1 else 0)
+        size = len(line) if len(current) == 1 else size + 1 + len(line)
     if current:
         yield "\n".join(current)
 
@@ -91,24 +161,32 @@ def main():
     ) as secret:
         webhook = secret.read().strip()
 
+    allowed = runtime_derivers()
     hosts = json.loads(
         nix_eval("nixosConfigurations", apply="builtins.attrNames", raw=False)
     )
-    messages = []
+    packages = {}
     for host in hosts:
-        lines = scan(host)
-        print(f"{host}: {len(lines)} vulnerable packages", file=sys.stderr)
-        if lines:
-            header = f"**{host}** — {len(lines)} vulnerable packages"
-            messages.append(header + "\n" + "\n".join(lines))
+        findings = scan(host, allowed)
+        print(f"{host}: {len(findings)} runtime packages", file=sys.stderr)
+        for package, cves in findings:
+            name = package.get("pname") or package["name"]
+            entry = packages.setdefault(name, {"versions": set(), "cves": {}})
+            if package.get("version"):
+                entry["versions"].add(package["version"])
+            for cve, (score, description) in cves.items():
+                old_score, old_description = entry["cves"].get(cve, (0, ""))
+                entry["cves"][cve] = (
+                    max(old_score, score),
+                    old_description or description,
+                )
 
     first = True
-    for message in messages:
-        for chunk in chunks(message):
-            if not first:
-                time.sleep(1)
-            send(webhook, chunk)
-            first = False
+    for block in chunks(format_blocks(packages)):
+        if not first:
+            time.sleep(1)
+        send(webhook, block)
+        first = False
 
 
 if __name__ == "__main__":

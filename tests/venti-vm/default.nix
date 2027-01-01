@@ -182,7 +182,17 @@ in
     ];
 
     systemd.services.vulnix.path = lib.mkForce [
-      (pkgs.writeShellScriptBin "nix" ''echo '[]' '')
+      (pkgs.writeShellScriptBin "nix" ''
+        if [[ "$1" == "eval" ]]; then
+          if [[ "$*" == *"--json"* ]]; then
+            echo '[]'
+          else
+            echo '/nix/store/fake.drv'
+          fi
+        elif [[ "$1" == "path-info" ]]; then
+          echo '{}'
+        fi
+      '')
     ];
 
     system.activationScripts.ventiVmSecrets.text = lib.concatStringsSep "\n" (
