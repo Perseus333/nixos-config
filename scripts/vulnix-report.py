@@ -1,3 +1,4 @@
+import glob
 import json
 import os
 import re
@@ -9,6 +10,16 @@ import urllib.request
 
 FLAKE = "github:Perseus333/nixos-config"
 LIMIT = 1900
+IGNORED_PACKAGES = {"glance", "snappy"}
+STORE_PATH = re.compile(r"/nix/store/[a-z0-9]{32}-[^/\s\"']+")
+EXEC_KEYS = (
+    "ExecStart=",
+    "ExecStartPre=",
+    "ExecStartPost=",
+    "ExecReload=",
+    "ExecStop=",
+    "ExecStopPost=",
+)
 
 
 def nix_eval(attr, apply=None, raw=True):
@@ -41,7 +52,7 @@ def running_system():
     raise RuntimeError("cannot resolve running system")
 
 
-def runtime_derivers():
+def runtime_path_info():
     system = running_system()
     data = json.loads(
         subprocess.run(
@@ -51,12 +62,51 @@ def runtime_derivers():
             text=True,
         ).stdout
     )
-    infos = data.values() if isinstance(data, dict) else data
+    if isinstance(data, dict):
+        items = data.items()
+    else:
+        items = ((info.get("path"), info) for info in data)
     return {
-        info["deriver"]
-        for info in infos
-        if info.get("deriver") and info["deriver"].endswith(".drv")
+        path: info["deriver"]
+        for path, info in items
+        if path
+        and info.get("deriver")
+        and info["deriver"].endswith(".drv")
     }
+
+
+def service_derivers(infos):
+    roots = set()
+
+    def add_store_paths(text):
+        roots.update(STORE_PATH.findall(text))
+
+    for unit in glob.glob("/etc/systemd/system/*.service"):
+        try:
+            with open(unit, encoding="utf-8", errors="ignore") as handle:
+                lines = handle.read().splitlines()
+        except OSError:
+            continue
+        for line in lines:
+            if line.startswith(EXEC_KEYS):
+                value = line.split("=", 1)[1]
+                add_store_paths(value)
+                for token in value.split():
+                    path = token.lstrip("-@+!:")
+                    if path.startswith("/nix/store/") and os.path.isfile(path):
+                        try:
+                            with open(path, "rb") as script:
+                                if script.read(2) != b"#!":
+                                    continue
+                            with open(
+                                path, encoding="utf-8", errors="ignore"
+                            ) as script:
+                                add_store_paths(script.read())
+                        except OSError:
+                            continue
+            elif line.startswith("Environment=") and "PATH=" in line:
+                add_store_paths(line.split("=", 1)[1])
+    return {infos[root] for root in roots if root in infos}
 
 
 def scan(host, allowed):
@@ -181,7 +231,8 @@ def main():
     ) as secret:
         webhook = secret.read().strip()
 
-    allowed = runtime_derivers()
+    allowed = service_derivers(runtime_path_info())
+    print(f"{len(allowed)} service package derivers", file=sys.stderr)
     seen, state_path = load_seen()
     hosts = json.loads(
         nix_eval("nixosConfigurations", apply="builtins.attrNames", raw=False)
@@ -192,6 +243,8 @@ def main():
         print(f"{host}: {len(findings)} runtime packages", file=sys.stderr)
         for package, cves in findings:
             name = package.get("pname") or package["name"]
+            if name in IGNORED_PACKAGES:
+                continue
             entry = packages.setdefault(name, {"versions": set(), "cves": {}})
             if package.get("version"):
                 entry["versions"].add(package["version"])
