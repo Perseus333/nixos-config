@@ -21,10 +21,9 @@ def nix_eval(attr, apply=None, raw=True):
 
 
 def running_system():
-    for path in ("/nix/var/nix/profiles/system", "/run/current-system"):
-        resolved = os.path.realpath(path)
-        if resolved.startswith("/nix/store/"):
-            return resolved
+    resolved = os.path.realpath("/run/current-system")
+    if resolved.startswith("/nix/store/"):
+        return resolved
     with open("/proc/self/mountinfo", encoding="utf-8") as mountinfo:
         for line in mountinfo:
             try:
@@ -33,9 +32,12 @@ def running_system():
                 continue
             fields = left.split()
             if len(fields) >= 5 and fields[4] == "/run/current-system":
-                match = re.search(r"(/nix/store/[^/]+)$", fields[3])
+                match = re.search(r"(?:^|/)@?(nix/store/[^/]+)$", fields[3])
                 if match:
-                    return match.group(1)
+                    return "/" + match.group(1)
+    resolved = os.path.realpath("/nix/var/nix/profiles/system")
+    if resolved.startswith("/nix/store/"):
+        return resolved
     raise RuntimeError("cannot resolve running system")
 
 
@@ -154,6 +156,24 @@ def send(webhook, content):
         response.read()
 
 
+def load_seen():
+    path = os.path.join(
+        os.environ.get("STATE_DIRECTORY", "/var/lib/vulnix"), "seen.json"
+    )
+    try:
+        with open(path, encoding="utf-8") as state:
+            return set(json.load(state)), path
+    except FileNotFoundError:
+        return set(), path
+
+
+def save_seen(path, seen):
+    tmp = f"{path}.tmp"
+    with open(tmp, "w", encoding="utf-8") as state:
+        json.dump(sorted(seen), state)
+    os.replace(tmp, path)
+
+
 def main():
     with open(
         os.path.join(os.environ["CREDENTIALS_DIRECTORY"], "discord-webhook"),
@@ -162,6 +182,7 @@ def main():
         webhook = secret.read().strip()
 
     allowed = runtime_derivers()
+    seen, state_path = load_seen()
     hosts = json.loads(
         nix_eval("nixosConfigurations", apply="builtins.attrNames", raw=False)
     )
@@ -181,12 +202,31 @@ def main():
                     old_description or description,
                 )
 
+    current = {
+        f"{name}\t{cve}"
+        for name, data in packages.items()
+        for cve in data["cves"]
+    }
+    new_packages = {
+        name: {
+            "versions": data["versions"],
+            "cves": {
+                cve: values
+                for cve, values in data["cves"].items()
+                if f"{name}\t{cve}" not in seen
+            },
+        }
+        for name, data in packages.items()
+        if any(f"{name}\t{cve}" not in seen for cve in data["cves"])
+    }
+
     first = True
-    for block in chunks(format_blocks(packages)):
+    for block in chunks(format_blocks(new_packages)):
         if not first:
             time.sleep(1)
         send(webhook, block)
         first = False
+    save_seen(state_path, current)
 
 
 if __name__ == "__main__":
