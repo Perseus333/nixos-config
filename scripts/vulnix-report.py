@@ -31,32 +31,14 @@ def nix_eval(attr, apply=None, raw=True):
     return subprocess.run(cmd, check=True, capture_output=True, text=True).stdout
 
 
-def running_system():
-    resolved = os.path.realpath("/run/current-system")
-    if resolved.startswith("/nix/store/"):
-        return resolved
-    with open("/proc/self/mountinfo", encoding="utf-8") as mountinfo:
-        for line in mountinfo:
-            try:
-                left, _ = line.split(" - ", 1)
-            except ValueError:
-                continue
-            fields = left.split()
-            if len(fields) >= 5 and fields[4] == "/run/current-system":
-                match = re.search(r"(?:^|/)@?(nix/store/[^/]+)$", fields[3])
-                if match:
-                    return "/" + match.group(1)
-    resolved = os.path.realpath("/nix/var/nix/profiles/system")
-    if resolved.startswith("/nix/store/"):
-        return resolved
-    raise RuntimeError("cannot resolve running system")
-
-
 def runtime_path_info():
-    system = running_system()
+    target = os.path.realpath("/run/current-system/etc")
+    match = re.match(r"(/nix/store/[^/]+)(?:/|$)", target)
+    if not match:
+        raise RuntimeError(f"cannot resolve running system etc: {target}")
     data = json.loads(
         subprocess.run(
-            ["nix", "path-info", "-r", "--json", system],
+            ["nix", "path-info", "-r", "--json", match.group(1)],
             check=True,
             capture_output=True,
             text=True,
@@ -240,7 +222,13 @@ def main():
     packages = {}
     for host in hosts:
         findings = scan(host, allowed)
-        print(f"{host}: {len(findings)} runtime packages", file=sys.stderr)
+        found = sorted(
+            {package.get("pname") or package["name"] for package, _ in findings}
+        )
+        print(
+            f"{host}: {len(findings)} service packages: {', '.join(found)}",
+            file=sys.stderr,
+        )
         for package, cves in findings:
             name = package.get("pname") or package["name"]
             if name in IGNORED_PACKAGES:
@@ -272,6 +260,12 @@ def main():
         for name, data in packages.items()
         if any(f"{name}\t{cve}" not in seen for cve in data["cves"])
     }
+
+    print(
+        f"{len(packages)} unique packages, {len(seen)} seen, "
+        f"{len(new_packages)} new: {', '.join(sorted(new_packages))}",
+        file=sys.stderr,
+    )
 
     first = True
     for block in chunks(format_blocks(new_packages)):
