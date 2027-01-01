@@ -93,8 +93,19 @@ def service_derivers(infos):
 
 def scan(host, allowed):
     drv = nix_eval(f"nixosConfigurations.{host}.config.system.build.toplevel.drvPath")
+    closure = set(
+        subprocess.run(
+            ["nix-store", "-qR", drv],
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.splitlines()
+    )
+    derivations = sorted(allowed & closure)
+    if not derivations:
+        return []
     proc = subprocess.run(
-        ["vulnix", "--json", drv],
+        ["vulnix", "--json", "--no-requisites", *derivations],
         capture_output=True,
         text=True,
     )
